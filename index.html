@@ -124,6 +124,21 @@
   }
   main{ flex:1; padding: 22px; width:100%; margin:0 auto; }
 
+  /* ---------- Filters ---------- */
+  .filterBar{ display:flex; align-items:center; gap:26px; flex-wrap:wrap; margin-bottom:16px; }
+  .filterGroup{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .filterLabel{ font-size:11px; color: var(--text-dim); text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
+  .chipRow{ display:flex; gap:6px; flex-wrap:wrap; }
+  .chip{
+    display:flex; align-items:center; gap:6px; background: var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:5px 12px 5px 9px; font-size:12px; cursor:pointer; user-select:none;
+    transition: all .15s; color: var(--text-faint);
+  }
+  .chip .chipDot{ width:7px; height:7px; border-radius:50%; opacity:.55; transition: opacity .15s; flex-shrink:0; }
+  .chip.active{ border-color: var(--border); background: var(--surface-2); color: var(--text); }
+  .chip.active .chipDot{ opacity:1; box-shadow: 0 0 6px currentColor; }
+  .chip:hover{ border-color: var(--accent-2); }
+
   /* ---------- Board ---------- */
   #boardView{ display:flex; gap:16px; padding-bottom: 12px; }
   .col{ flex: 1 1 0; min-width: 250px; display:flex; flex-direction:column; }
@@ -283,6 +298,17 @@
   </header>
 
   <main>
+    <div id="filterBar" class="filterBar">
+      <div class="filterGroup">
+        <span class="filterLabel">Channel</span>
+        <div class="chipRow" id="channelFilters"></div>
+      </div>
+      <div class="filterGroup">
+        <span class="filterLabel">Editor</span>
+        <div class="chipRow" id="editorFilters"></div>
+      </div>
+      <button class="ghostBtn" id="btnClearFilters" style="margin-left:auto;">Reset filters</button>
+    </div>
     <div id="boardView"></div>
     <div id="calendarView" class="hidden">
       <div>
@@ -380,6 +406,10 @@ const today = new Date();
 calYear = today.getFullYear();
 calMonth = today.getMonth();
 
+const CHANNEL_COLORS = { main: '#FF3B4E', yaps: '#8C7CFF', streams: '#F5A623' };
+let activeChannels = new Set(CHANNELS.map(c => c.key));
+let activeEditors = new Set([...Object.keys(USERS), 'unassigned']);
+
 // ---------------- AUTH ----------------
 document.getElementById('loginBtn').addEventListener('click', doLogin);
 document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
@@ -434,6 +464,7 @@ function setView(v){
   currentView = v;
   document.getElementById('btnBoardView').classList.toggle('active', v === 'board');
   document.getElementById('btnCalView').classList.toggle('active', v === 'calendar');
+  document.getElementById('filterBar').classList.toggle('hidden', v !== 'board');
   document.getElementById('boardView').classList.toggle('hidden', v !== 'board');
   document.getElementById('calendarView').classList.toggle('hidden', v !== 'calendar');
   if (v === 'calendar') renderCalendar();
@@ -465,11 +496,50 @@ function userBadge(email){
   return `<img class="avatar sm" style="--ring:${u.color}" src="${u.avatar}" title="${escapeHtml(u.name)}">`;
 }
 
+// ================= FILTERS =================
+function renderFilterBar(){
+  document.getElementById('channelFilters').innerHTML = CHANNELS.map(c => `
+    <label class="chip ${activeChannels.has(c.key) ? 'active' : ''}" data-group="channel" data-key="${c.key}" style="color:${activeChannels.has(c.key) ? CHANNEL_COLORS[c.key] : ''}">
+      <span class="chipDot" style="background:${CHANNEL_COLORS[c.key]}"></span>${escapeHtml(c.label)}
+    </label>`).join('');
+
+  const editorOptions = [
+    ...Object.entries(USERS).map(([email, u]) => ({ key: email, label: u.name, color: u.color })),
+    { key: 'unassigned', label: 'Unassigned', color: '#545C6C' }
+  ];
+  document.getElementById('editorFilters').innerHTML = editorOptions.map(o => `
+    <label class="chip ${activeEditors.has(o.key) ? 'active' : ''}" data-group="editor" data-key="${o.key}" style="color:${activeEditors.has(o.key) ? o.color : ''}">
+      <span class="chipDot" style="background:${o.color}"></span>${escapeHtml(o.label)}
+    </label>`).join('');
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const set = chip.dataset.group === 'channel' ? activeChannels : activeEditors;
+      const key = chip.dataset.key;
+      if (set.has(key)) set.delete(key); else set.add(key);
+      renderFilterBar();
+      renderBoard();
+    });
+  });
+}
+renderFilterBar();
+
+document.getElementById('btnClearFilters').addEventListener('click', () => {
+  activeChannels = new Set(CHANNELS.map(c => c.key));
+  activeEditors = new Set([...Object.keys(USERS), 'unassigned']);
+  renderFilterBar();
+  renderBoard();
+});
+
 // ================= BOARD =================
 function renderBoard(){
   const el = document.getElementById('boardView');
+  const filtered = videos.filter(v =>
+    activeChannels.has(v.channel || 'main') &&
+    activeEditors.has(v.editor || 'unassigned')
+  );
   el.innerHTML = STAGES.map(stage => {
-    const tiles = videos.filter(v => (v.stage || 'idea') === stage.key);
+    const tiles = filtered.filter(v => (v.stage || 'idea') === stage.key);
     return `
       <div class="col" data-stage="${stage.key}">
         <div class="colHead">
