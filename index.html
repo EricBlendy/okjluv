@@ -154,7 +154,10 @@
   .channelTag.main{ background: rgba(255,59,78,.15); color: var(--accent); }
   .channelTag.yaps{ background: rgba(140,124,255,.18); color: var(--accent-4); }
   .channelTag.streams{ background: rgba(245,166,35,.18); color: var(--accent-3); }
-  .tileMeta{ display:flex; align-items:center; justify-content:space-between; margin-top:9px; }
+  .tileMeta{ display:flex; align-items:center; justify-content:space-between; margin-top:9px; gap:6px; }
+  .uploadBadge{ font-size:9.5px; font-family: var(--font-mono); white-space:nowrap; flex-shrink:0; }
+  .uploadBadge.yes{ color: var(--success); }
+  .uploadBadge.no{ color: var(--text-faint); }
   .tileDue{ font-family: var(--font-mono); font-size:11px; color: var(--text-faint); }
   .tileDue.overdue{ color: var(--accent); }
   .tileAvatars{ display:flex; }
@@ -492,6 +495,7 @@ function tileHtml(v){
     return `<div class="seg ${filled ? 'filled' : ''} ${isCurrent ? 'current' : ''}" style="--seg-color:${s.color}"></div>`;
   }).join('');
   const overdue = v.dueDate && v.dueDate < new Date().toISOString().slice(0,10) && v.stage !== 'published';
+  const uploaded = !!(v.driveLink && v.driveLink.trim());
 
   return `
     <div class="tile" data-id="${v.id}">
@@ -506,6 +510,7 @@ function tileHtml(v){
         <div class="scrubber">${scrubber}</div>
         <div class="tileMeta">
           <span class="tileDue ${overdue ? 'overdue' : ''}">${v.dueDate ? fmtDate(v.dueDate) : 'No due date'}</span>
+          <span class="uploadBadge ${uploaded ? 'yes' : 'no'}" title="${uploaded ? 'Drive link is set' : 'No Drive link yet'}">${uploaded ? '✅ Uploaded' : '⬜ Not uploaded'}</span>
           <div class="tileAvatars">
             ${v.editor ? userBadge(v.editor) : ''}
           </div>
