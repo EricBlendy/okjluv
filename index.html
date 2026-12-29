@@ -308,6 +308,22 @@
   .homeButtons{ display:flex; gap:10px; padding-top:8px; }
   .homeButtons button{ flex:1; }
 
+  /* "Original" homepage view: tiles at double height */
+  #homeView.large .homeEvt{ min-height:68px; padding:14px 18px; margin-bottom:10px; gap:16px; }
+  #homeView.large .homeEvt .when{ font-size:13px; width:76px; }
+  #homeView.large .homeEvt .what{ font-size:16px; }
+  #homeView.large .homeEvt .rel{ font-size:12px; }
+  #homeView.large .homeRow{ min-height:72px; padding:8px 14px 8px 8px; margin-bottom:8px; gap:14px; }
+  #homeView.large .homeRow .tileThumb{ width:98px; height:55px; border-radius:7px; font-size:9px; }
+  #homeView.large .homeRow .t{ font-size:15.5px; }
+  #homeView.large .homeRow .channelTag{ font-size:11px; padding:3px 8px; }
+  #homeView.large .homeRow .tileDue{ font-size:12px; }
+  #homeView.large .homeRow .avatar{ width:30px; height:30px; }
+  #homeView.large .pinGrid{ grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); }
+  #homeView.large .pinCard{ min-height:160px; padding:16px; }
+  #homeView.large .pinHead{ font-size:15.5px; }
+  #homeView.large .pinSnip{ font-size:13px; -webkit-line-clamp:5; }
+
   .archiveGrid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap:10px; align-items:start; }
   .archiveGrid .tile{ background: var(--surface-2); }
   .archiveTabs{ display:inline-flex; margin-bottom:14px; }
@@ -427,10 +443,7 @@
 <!-- ================= APP ================= -->
 <div id="app">
   <header class="topbar">
-    <div class="topbarLeft">
-      <div class="brand" style="font-size:20px"><span class="dot"></span>okJLUV Production Dashboard</div>
-      <button id="btnAddNote" class="ghostBtn" title="New notes page">+ Note</button>
-    </div>
+    <div class="brand" style="font-size:20px"><span class="dot"></span>okJLUV Production Dashboard</div>
     <div class="viewSwitch">
       <button id="btnHomeView" class="active">Home</button>
       <button id="btnBoardView">Videos</button>
@@ -439,6 +452,7 @@
     </div>
     <div class="topbarRight">
       <button id="btnSettings" class="iconBtn" title="Theme settings">⚙</button>
+      <button id="btnAddNote" class="ghostBtn" title="New notes page">+ Note</button>
       <button id="btnAddEvent" class="ghostBtn">+ Event</button>
       <button id="btnAddVideo" class="primaryBtn">+ Video</button>
       <div class="userChip">
@@ -461,7 +475,8 @@
         <div class="chipRow" id="editorFilters"></div>
       </div>
       <div class="filterActions">
-        <button class="ghostBtn hidden" id="btnArchive">Ideas &amp; Published</button>
+        <button class="ghostBtn hidden" id="btnIdeas">💡 Ideas</button>
+        <button class="ghostBtn hidden" id="btnPublished">✅ Published</button>
         <button class="ghostBtn" id="btnClearFilters">Reset filters</button>
       </div>
     </div>
@@ -1221,7 +1236,8 @@ function setView(v){
   });
   $('filterBar').classList.toggle('hidden', v !== 'board' && v !== 'home');
   $('filterBar').classList.toggle('home', v === 'home');
-  $('btnArchive').classList.toggle('hidden', v !== 'board');
+  $('btnIdeas').classList.toggle('hidden', v !== 'board');
+  $('btnPublished').classList.toggle('hidden', v !== 'board');
   if (v === 'calendar') renderCalendar();
   if (v === 'home') renderHome();
   if (v === 'notes') { renderTree(); refreshPage(); }
@@ -1289,7 +1305,8 @@ function renderBoard(){
   bindVideoClicks(el);
   hydrate(el);
   const count = k => filtered.filter(v => stageOf(v) === k).length;
-  $('btnArchive').textContent = `💡 Ideas (${count('idea')}) · ✅ Published (${count('published')})`;
+  $('btnIdeas').textContent = `💡 Ideas (${count('idea')})`;
+  $('btnPublished').textContent = `✅ Published (${count('published')})`;
 }
 
 function thumbHtml(v){
@@ -1353,7 +1370,8 @@ function renderArchive(){
   bindVideoClicks(grid);
   hydrate(grid);
 }
-$('btnArchive').addEventListener('click', () => openArchive('idea'));
+$('btnIdeas').addEventListener('click', () => openArchive('idea'));
+$('btnPublished').addEventListener('click', () => openArchive('published'));
 
 // ================= VIDEO MODAL =================
 $('btnAddVideo').addEventListener('click', () => openVideoModal(null));
@@ -1727,6 +1745,14 @@ function loadTheme(){
 }
 loadTheme();
 
+// Homepage view: "original" (large tiles, the default) or "small". Remembered per browser.
+function applyHomeView(view){
+  $('homeView').classList.toggle('large', view !== 'small');
+}
+let homeViewMode = 'original';
+try { homeViewMode = localStorage.getItem('okjluv_home_view') || 'original'; } catch (e) {}
+applyHomeView(homeViewMode);
+
 document.getElementById('btnSettings').addEventListener('click', () => {
   const bg = document.createElement('div');
   bg.className = 'modalBg';
@@ -1734,21 +1760,34 @@ document.getElementById('btnSettings').addEventListener('click', () => {
   bg.innerHTML = `
     <div class="modal" style="max-width:380px">
       <div class="modalHead">
-        <h2>Theme</h2>
+        <h2>Settings</h2>
         <button class="closeX">✕</button>
       </div>
+      <div class="field">
+        <label>Homepage view</label>
+        <select id="s_homeView">
+          <option value="original" ${homeViewMode !== 'small' ? 'selected' : ''}>Original (large)</option>
+          <option value="small" ${homeViewMode === 'small' ? 'selected' : ''}>Small</option>
+        </select>
+      </div>
+      <label>Theme colours</label>
       ${THEME_VARS.map(t => `
         <div class="swatchRow">
           <span>${t.label}</span>
           <input type="color" data-var="${t.key}" value="${rgbToHex(current.getPropertyValue(t.key).trim())}">
         </div>`).join('')}
       <div class="modalFoot" style="justify-content:flex-end">
-        <button class="ghostBtn" id="btnResetTheme">Reset to default</button>
+        <button class="ghostBtn" id="btnResetTheme">Reset colours</button>
       </div>
     </div>`;
   document.body.appendChild(bg);
   bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
   bg.querySelector('.closeX').addEventListener('click', () => bg.remove());
+  bg.querySelector('#s_homeView').addEventListener('change', e => {
+    homeViewMode = e.target.value;
+    try { localStorage.setItem('okjluv_home_view', homeViewMode); } catch (err) {}
+    applyHomeView(homeViewMode);
+  });
   bg.querySelectorAll('input[type=color]').forEach(inp => {
     inp.addEventListener('input', () => {
       document.documentElement.style.setProperty(inp.dataset.var, inp.value);
