@@ -1915,8 +1915,20 @@ function snippet(html){
   const d = new DOMParser().parseFromString(html.replace(/<\/(p|h[1-3]|li|td|th)>/g, ' </$1>'), 'text/html');
   return d.body.textContent.replace(/\s+/g, ' ').trim().slice(0, 160) || 'Pictures / dividers';
 }
+// Videos > channel > video pages. The folders aren't stored: they follow each video's channel.
+const channelFolder = key => VIDEOS_ROOT + '_' + key;
+const folderChannel = id => CHANNELS.find(c => channelFolder(c.key) === id);
+const isFolder = id => id === VIDEOS_ROOT || !!folderChannel(id);
+// One step up the tree from any page or folder id.
+function upOf(id){
+  if (id === VIDEOS_ROOT) return null;
+  if (folderChannel(id)) return VIDEOS_ROOT;
+  const n = noteById(id);
+  return n ? parentOf(n) : null;
+}
 function parentOf(n){
-  if (linkedVideo(n)) return VIDEOS_ROOT;
+  const video = linkedVideo(n);
+  if (video) return channelFolder(channelOf(video).key);
   // Missing parents (or a loop from two people dragging at once) fall back to the top level.
   const seen = new Set([n.id]);
   let p = n.parentId;
@@ -1932,7 +1944,7 @@ function parentOf(n){
 }
 function childrenOf(parentId){
   const list = notes.filter(n => parentOf(n) === parentId);
-  if (parentId === VIDEOS_ROOT) return list.sort((a, b) => videos.indexOf(linkedVideo(a)) - videos.indexOf(linkedVideo(b)));
+  if (folderChannel(parentId)) return list.sort((a, b) => videos.indexOf(linkedVideo(a)) - videos.indexOf(linkedVideo(b)));
   return list.sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 let expanded = new Set();
@@ -1989,23 +2001,28 @@ function renderTree(){
   const tree = $('noteTree');
   const scroll = tree.parentElement.scrollTop;
   tree.innerHTML = '';
-  const addRow = (n, depth, isRootFolder) => {
-    const id = isRootFolder ? VIDEOS_ROOT : n.id;
-    const kids = childrenOf(id);
+  const addRow = (n, depth) => {
+    const id = n.id;
+    const folder = isFolder(id);
+    // Only channels that have videos get a folder.
+    const kids = id === VIDEOS_ROOT
+      ? CHANNELS.map(c => ({ id: channelFolder(c.key), label: c.label })).filter(f => childrenOf(f.id).length)
+      : childrenOf(id);
+    const count = id === VIDEOS_ROOT ? kids.reduce((sum, f) => sum + childrenOf(f.id).length, 0) : kids.length;
     const open = expanded.has(id);
     const row = document.createElement('div');
     row.className = 'treeRow' + (id === currentPageId ? ' active' : '');
     row.style.paddingLeft = (6 + depth * 16) + 'px';
     row.innerHTML = `<button class="tw">${kids.length ? (open ? '▼' : '▶') : ''}</button>
-      ${iconHtml(isRootFolder ? '🎬' : pageIcon(n))}
-      <span class="name">${escapeHtml(isRootFolder ? 'Videos' : pageTitle(n))}</span>
-      ${!isRootFolder && n.pinned ? '<span title="Pinned">📌</span>' : ''}
-      ${isRootFolder ? `<span style="font-size:11px">${kids.length}</span>` : '<button class="add" title="Add a page inside">+</button>'}`;
+      ${folderChannel(id) ? `<span class="emoIcon"><span class="stageDot" style="background:${CHANNEL_COLORS[folderChannel(id).key]}"></span></span>` : iconHtml(folder ? '🎬' : pageIcon(n))}
+      <span class="name">${escapeHtml(folder ? n.label : pageTitle(n))}</span>
+      ${!folder && n.pinned ? '<span title="Pinned">📌</span>' : ''}
+      ${folder ? `<span style="font-size:11px">${count}</span>` : '<button class="add" title="Add a page inside">+</button>'}`;
     const toggle = () => { open ? expanded.delete(id) : expanded.add(id); saveExpanded(); renderTree(); };
     row.querySelector('.tw').addEventListener('click', e => { e.stopPropagation(); toggle(); });
     row.querySelector('.add')?.addEventListener('click', e => { e.stopPropagation(); newPageAndOpen(n.id); });
-    row.addEventListener('click', () => isRootFolder ? toggle() : openPage(id));
-    if (!isRootFolder) {
+    row.addEventListener('click', () => folder ? toggle() : openPage(id));
+    if (!folder) {
       // Video pages stay in the Videos folder; everything else can be dragged.
       row.draggable = !linkedVideo(n);
       row.addEventListener('dragstart', e => { dragId = id; e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; });
@@ -2027,7 +2044,7 @@ function renderTree(){
     tree.appendChild(row);
     if (open) kids.forEach(k => addRow(k, depth + 1));
   };
-  addRow(null, 0, true);
+  addRow({ id: VIDEOS_ROOT, label: 'Videos' }, 0);
   childrenOf(null).forEach(n => addRow(n, 0));
   // Empty space under the list: drop here to move a page to the top level.
   const end = document.createElement('div');
@@ -2070,7 +2087,7 @@ function openPage(id){
     closePage(false);
     currentPageId = id;
     // Make sure the page is visible in the tree.
-    for (let n = noteById(id); n; n = noteById(parentOf(n))) { const p = parentOf(n); if (p) expanded.add(p); }
+    for (let p = upOf(id); p; p = upOf(p)) expanded.add(p);
     saveExpanded();
   }
   refreshPage();
@@ -2122,9 +2139,9 @@ function refreshPage(){
   el.querySelector('[data-a="video"]').classList.toggle('hidden', !linkedVideo(n));
   el.querySelector('[data-a="del"]').classList.toggle('hidden', !!linkedVideo(n));
   const trail = [];
-  for (let p = parentOf(n); p; p = noteById(p) ? parentOf(noteById(p)) : null) trail.unshift(p);
+  for (let p = parentOf(n); p; p = upOf(p)) trail.unshift(p);
   const crumbs = el.querySelector('.crumbs');
-  crumbs.innerHTML = trail.map(p => p === VIDEOS_ROOT ? 'Videos' : `<a data-page="${p}">${escapeHtml(pageTitle(noteById(p)))}</a>`).join(' / ');
+  crumbs.innerHTML = trail.map(p => p === VIDEOS_ROOT ? 'Videos' : folderChannel(p) ? folderChannel(p).label : `<a data-page="${p}">${escapeHtml(pageTitle(noteById(p)))}</a>`).join(' / ');
   crumbs.querySelectorAll('a').forEach(a => a.addEventListener('click', () => openPage(a.dataset.page)));
 }
 function changeIcon(id, anchor){
