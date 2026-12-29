@@ -275,6 +275,12 @@
   .modal.wide{ max-width: 760px; max-height: 92vh; }
   .modal.archive{ max-width: 1000px; }
 
+  /* ---------- Login: title sits inside the box, at the same spot on screen ---------- */
+  #loginScreen{ background: center/cover no-repeat; padding:16px; }
+  /* margin-top cancels the top padding, so the title and fields don't move */
+  .loginCard{ width:360px; max-width:100%; margin-top:-28px; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+  .loginCard .brand{ justify-content:center; white-space:nowrap; font-size:clamp(22px,7vw,28px); line-height:36px; margin-bottom:38px; }
+
   /* ---------- Home ---------- */
   #homeView{ display:grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap:20px; height: calc(100vh - 185px); min-height:600px; }
   .homeLeft{ display:grid; grid-template-rows: minmax(0,2fr) minmax(0,3fr); gap:20px; min-height:0; }
@@ -425,8 +431,8 @@
 
 <!-- ================= LOGIN ================= -->
 <div id="loginScreen">
-  <div class="brand"><span class="dot"></span>okJLUV Dashboard</div>
   <div class="loginCard">
+    <div class="brand"><span class="dot"></span>okJLUV Dashboard</div>
     <div class="field" style="margin-bottom:0">
       <label>Email</label>
       <input id="loginEmail" type="email" placeholder="you@gmail.com" autocomplete="username">
@@ -1377,22 +1383,25 @@ $('btnPublished').addEventListener('click', () => openArchive('published'));
 $('btnAddVideo').addEventListener('click', () => openVideoModal(null));
 
 // Picture field: upload, drop, paste, or a link.
-function thumbField(host, label, initial){
+function thumbField(host, label, initial, { store, onChange } = {}){
+  // Video pictures go to the database by default; `store` lets a caller keep them elsewhere.
+  store = store || (file => uploadImage(file, 1280));
   let value = initial || '';
   host.className = 'field thumbField';
   host.innerHTML = `<label>${label}</label><div class="drop" tabindex="0"></div>
     <div class="line"><input placeholder="or paste a link"><button type="button" class="ghostBtn sm" title="Remove picture">✕</button></div>`;
   const drop = host.querySelector('.drop'), input = host.querySelector('input');
   let busy = Promise.resolve();
+  const uploaded = () => /^(img|data):/.test(value);
   function show(){
     drop.innerHTML = value ? picHtml(value, '') : 'Click, drop or paste<br>a picture';
     hydrate(drop);
-    input.value = value.startsWith('img:') ? '' : value;
-    input.placeholder = value.startsWith('img:') ? 'Uploaded ✓' : 'or paste a link';
+    input.value = uploaded() ? '' : value;
+    input.placeholder = uploaded() ? 'Uploaded ✓' : 'or paste a link';
   }
   function upload(file){
     drop.textContent = 'Uploading…';
-    busy = uploadImage(file, 1280).then(ref => { if (ref) value = ref; show(); });
+    busy = store(file).then(ref => { if (ref) { value = ref; onChange?.(value); } show(); });
   }
   drop.addEventListener('click', () => pickFile(upload));
   drop.addEventListener('keydown', e => { if (e.key === 'Enter') pickFile(upload); });
@@ -1403,8 +1412,9 @@ function thumbField(host, label, initial){
   input.addEventListener('input', () => {
     value = input.value.trim();
     drop.innerHTML = value ? picHtml(value, '') : 'Click, drop or paste<br>a picture';
+    onChange?.(value);
   });
-  host.querySelector('button').addEventListener('click', () => { value = ''; show(); });
+  host.querySelector('button').addEventListener('click', () => { value = ''; show(); onChange?.(value); });
   show();
   return { get: () => value, ready: () => busy };
 }
@@ -1745,6 +1755,21 @@ function loadTheme(){
 }
 loadTheme();
 
+// Login screen background. Kept in this browser, because it has to show before anyone signs in.
+let loginBg = '';
+try { loginBg = localStorage.getItem('okjluv_login_bg') || ''; } catch (e) {}
+function applyLoginBg(){
+  const ok = /^(https?:|data:image\/)/i.test(loginBg);
+  $('loginScreen').style.backgroundImage = ok ? `url(${JSON.stringify(loginBg)})` : '';
+}
+applyLoginBg();
+function setLoginBg(value){
+  loginBg = value;
+  applyLoginBg();
+  try { localStorage.setItem('okjluv_login_bg', value); }
+  catch (e) { alert("This browser couldn't save that background. Try a smaller picture or a link."); }
+}
+
 // Homepage view: "original" (large tiles, the default) or "small". Remembered per browser.
 function applyHomeView(view){
   $('homeView').classList.toggle('large', view !== 'small');
@@ -1770,6 +1795,7 @@ document.getElementById('btnSettings').addEventListener('click', () => {
           <option value="small" ${homeViewMode === 'small' ? 'selected' : ''}>Small</option>
         </select>
       </div>
+      <div id="s_loginBg"></div>
       <label>Theme colours</label>
       ${THEME_VARS.map(t => `
         <div class="swatchRow">
@@ -1783,6 +1809,10 @@ document.getElementById('btnSettings').addEventListener('click', () => {
   document.body.appendChild(bg);
   bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
   bg.querySelector('.closeX').addEventListener('click', () => bg.remove());
+  thumbField(bg.querySelector('#s_loginBg'), 'Login screen background', loginBg, {
+    store: file => compressImage(file, 2560).catch(err => { alert('Upload failed: ' + err.message); return null; }),
+    onChange: setLoginBg
+  });
   bg.querySelector('#s_homeView').addEventListener('change', e => {
     homeViewMode = e.target.value;
     try { localStorage.setItem('okjluv_home_view', homeViewMode); } catch (err) {}
