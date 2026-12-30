@@ -284,7 +284,9 @@
   /* ---------- Home ---------- */
   #homeView{ display:grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap:20px; height: calc(100vh - 185px); min-height:600px; }
   .homeLeft{ display:grid; grid-template-rows: minmax(0,2fr) minmax(0,3fr); gap:20px; min-height:0; }
-  .panel{ border:2px solid color-mix(in srgb, var(--accent-2) 22%, transparent); border-radius:20px; padding:18px 20px; overflow-y:auto; min-height:0; }
+  .panel{ position:relative; display:flex; flex-direction:column; border:1px solid var(--border); border-radius:20px; min-height:0; }
+  .panelBody{ flex:1; min-height:0; overflow-y:auto; padding:18px 20px; display:flex; flex-direction:column; }
+  .panelBody > *{ flex-shrink:0; }
   .panel h3{ font-family: var(--font-display); font-size:15px; margin:0 0 12px; }
   .homeEvt{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; background: var(--surface); color: var(--text);
     border:1px solid var(--border); border-left:4px solid var(--c); border-radius:10px; padding:8px 12px; margin-bottom:7px; cursor:pointer; }
@@ -301,7 +303,6 @@
   .pinSnip{ font-size:12px; color: var(--text-dim); margin-top:7px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
   .pinX{ position:absolute; top:7px; right:7px; background:none; border:none; color: var(--text-faint); cursor:pointer; }
   .pinX:hover{ color: var(--accent); }
-  #homeVideos{ display:flex; flex-direction:column; }
   .homeStage{ flex:1 0 auto; margin-bottom:10px; }
   .homeStage h3{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
   .stageDot{ width:8px; height:8px; border-radius:50%; display:inline-block; }
@@ -425,6 +426,104 @@
     .noteSide{ max-height:260px; }
     .row3{ grid-template-columns:1fr; }
   }
+
+  /* ---------- Theme-aware pieces ---------- */
+  :root{ --glow:#191d26; --on-accent:#fff; --scheme:dark; }
+  html{ color-scheme: var(--scheme); }
+  body{ background: radial-gradient(ellipse 1200px 600px at 10% -10%, var(--glow) 0%, var(--bg) 55%) fixed var(--bg); }
+  header.topbar{ background: color-mix(in srgb, var(--bg) 85%, transparent); }
+  .primaryBtn, .loginCard button, ::selection{ color: var(--on-accent); }
+  .channelTag[style]{ background: color-mix(in srgb, var(--tag) 18%, transparent); color: var(--tag); }
+  .avatar.initial{ display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+  .avatar.sm.initial{ font-size:9px; }
+  .loginCard .brand{ white-space:normal; text-align:center; overflow-wrap:anywhere; }
+
+  .homeMeta{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0; }
+  .homeMetaTop{ display:flex; align-items:center; gap:10px; }
+  .homeMeta .uploadBadge{ font-size:9px; }
+  #homeView.large .homeMeta{ gap:6px; }
+  #homeView.large .homeMeta .uploadBadge{ font-size:10.5px; }
+
+  .dropWrap{ position:relative; }
+  .dropWrap .dl{ position:absolute; top:6px; right:6px; width:28px; height:28px; border-radius:7px; border:none; background:rgba(0,0,0,.65); color:#fff; cursor:pointer; }
+  .dropWrap .drop img{ cursor:grab; }
+  .thumbField.square .dropWrap{ width:96px; }
+  .thumbField.square .drop{ aspect-ratio:1; }
+  .thumbField.square .drop img{ object-fit:cover; }
+
+  /* ---------- Settings ---------- */
+  .modal.settings{ max-width:760px; height:min(620px, 90vh); display:flex; flex-direction:column; overflow:hidden; }
+  .setBody{ flex:1; min-height:0; display:grid; grid-template-columns:150px minmax(0,1fr); gap:18px; }
+  .setNav{ display:flex; flex-direction:column; gap:3px; border-right:1px solid var(--border); padding-right:10px; }
+  .setNav button{ background:none; border:none; text-align:left; color:var(--text-dim); font-weight:600; font-size:13px; padding:8px 10px; border-radius:8px; cursor:pointer; }
+  .setNav button.active{ background:var(--surface-3); color:var(--text); }
+  .setPane{ overflow-y:auto; padding-right:6px; }
+  .setPane .line{ display:flex; gap:8px; align-items:center; }
+  .hint{ font-size:12px; color:var(--text-dim); margin:0 0 12px; line-height:1.45; }
+  .shared{ color:var(--text-faint); text-transform:none; font-weight:500; }
+  .setList{ margin-bottom:22px; }
+  .setRow{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .setRow input[type=color], .swatchRow input[type=color]{ width:40px; height:34px; padding:3px; cursor:pointer; flex-shrink:0; }
+  .setRow .del:disabled{ opacity:.3; cursor:default; }
+  .avatarBtn{ background:none; border:none; padding:0; cursor:pointer; display:flex; }
+  .themeGrid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(120px,1fr)); gap:10px; margin-bottom:18px; }
+  .themeCard{ border:2px solid var(--border); border-radius:12px; padding:14px 10px 10px; cursor:pointer; font-weight:600; font-size:13px; text-align:left; }
+  .themeCard.on{ border-color:var(--accent-2); box-shadow:0 0 0 2px var(--accent-2); }
+  .themeCard .sw{ display:flex; gap:4px; margin-bottom:12px; }
+  .themeCard .sw i{ width:14px; height:14px; border-radius:50%; }
+  .setPane label.toggle{ display:flex; align-items:center; gap:9px; text-transform:none; font-size:13px; color:var(--text); cursor:pointer; }
+  .toggle input{ width:auto; }
+  .about{ text-align:center; padding:44px 20px; border:1px solid var(--border); border-radius:18px; min-height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 55%),
+                radial-gradient(circle at 85% 100%, color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 55%), var(--surface-2); }
+  .about img{ width:88px; height:88px; object-fit:cover; border-radius:50%; box-shadow:0 0 0 3px var(--accent), 0 0 30px color-mix(in srgb, var(--accent) 45%, transparent); margin-bottom:22px; }
+  .about h1{ font-family:var(--font-display); font-size:38px; margin:0; letter-spacing:-.02em; line-height:1.15; }
+  .about h1 span{ display:block; font-size:19px; color:var(--text-dim); font-weight:600; }
+  .about p{ margin:22px 0 10px; font-size:14px; }
+  .about .ver{ font-family:var(--font-mono); font-size:11px; border:1px solid var(--border); border-radius:20px; padding:4px 12px; color:var(--text-dim); }
+
+  /* ---------- Resizing ---------- */
+  .filterBar.bare .filterGroup, .filterBar.bare #btnClearFilters{ display:none; }
+  .filterBar.bare{ justify-content:flex-end; }
+  .filterBar.bare .filterActions{ margin-left:0; }
+  body.resizing{ user-select:none; }
+  .rz{ position:absolute; z-index:4; touch-action:none; border-radius:4px; }
+  .rz:hover{ background: color-mix(in srgb, var(--text-faint) 45%, transparent); }
+  .rz-r{ top:14px; bottom:14px; right:-6px; width:9px; cursor:ew-resize; }
+  .rz-l{ top:14px; bottom:14px; left:-6px; width:9px; cursor:ew-resize; }
+  .rz-b{ left:14px; right:14px; bottom:-6px; height:9px; cursor:ns-resize; }
+  .rz-c{ right:2px; bottom:2px; width:14px; height:14px; cursor:nwse-resize; border-right:2px solid var(--text-faint); border-bottom:2px solid var(--text-faint); border-radius:0 0 10px 0; z-index:5; }
+  .grip{ position:absolute; top:8px; right:12px; background:none; border:none; color:var(--text-faint); cursor:grab; font-size:15px; touch-action:none; z-index:5; }
+  .grip:hover{ color:var(--text); }
+  #homeView{ position:relative; }
+  #homeView.custom{ display:block; min-height:0; }
+  #homeView.custom .homeLeft{ display:contents; }
+  #homeView.custom .panel{ position:absolute; }
+  .panel.moving{ z-index:10; opacity:.85; background:var(--surface); }
+  .panel.swapTarget{ border-color:var(--accent-2); background:color-mix(in srgb, var(--accent-2) 8%, transparent); }
+
+  #boardView{ align-items:flex-start; overflow-x:auto; padding-bottom:16px; }
+  .col{ position:relative; border:1px solid var(--border); border-radius:var(--radius); padding:10px; min-height:calc(100vh - 200px); }
+  .col.sized{ min-height:0; }
+  .col.sized .colBody{ flex:1; min-height:0; overflow-y:auto; }
+  .col.sized .colBody > *{ flex-shrink:0; }
+
+  .splitter{ align-self:stretch; cursor:ew-resize; border-radius:4px; touch-action:none; }
+  .splitter:hover{ background:color-mix(in srgb, var(--text-faint) 45%, transparent); }
+  .splitter.across{ cursor:ns-resize; height:8px; margin-top:8px; background:var(--border); width:120px; margin-left:auto; margin-right:auto; }
+  #calendarView{ grid-template-columns:minmax(0,1fr) 8px var(--calSide,300px); gap:6px; }
+  .calCell{ min-height:var(--calCell,92px); }
+  #notesView{ grid-template-columns:var(--noteSide,280px) 8px minmax(0,1fr); gap:5px; height:calc(100vh - 165px); }
+
+  @media (max-width: 860px){
+    #calendarView{ grid-template-columns:1fr; }
+    #notesView{ grid-template-columns:1fr; height:auto; gap:12px; }
+    .splitter, .rz, .grip{ display:none; }
+    .col{ min-height:0; }
+    .setBody{ grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
+    .setNav{ flex-direction:row; flex-wrap:wrap; border-right:none; border-bottom:1px solid var(--border); padding:0 0 8px; }
+  }
 </style>
 </head>
 <body>
@@ -462,7 +561,7 @@
       <button id="btnAddEvent" class="ghostBtn">+ Event</button>
       <button id="btnAddVideo" class="primaryBtn">+ Video</button>
       <div class="userChip">
-        <img id="meAvatar" class="avatar" src="">
+        <span id="meChip" style="display:flex"></span>
         <span id="meName"></span>
       </div>
       <button id="btnLogout" class="iconBtn" title="Sign out">⎋</button>
@@ -482,16 +581,18 @@
       </div>
       <div class="filterActions">
         <button class="ghostBtn hidden" id="btnIdeas">💡 Ideas</button>
+        <button class="ghostBtn hidden" id="btnFilmed">🎞️ Filmed</button>
         <button class="ghostBtn hidden" id="btnPublished">✅ Published</button>
+        <button class="ghostBtn" id="btnResetLayout">Reset layout</button>
         <button class="ghostBtn" id="btnClearFilters">Reset filters</button>
       </div>
     </div>
     <div id="homeView">
       <div class="homeLeft">
-        <section class="panel" id="homeEvents"></section>
-        <section class="panel" id="homePinned"></section>
+        <section class="panel" data-mod="events"><div class="panelBody" id="homeEvents"></div></section>
+        <section class="panel" data-mod="pinned"><div class="panelBody" id="homePinned"></div></section>
       </div>
-      <section class="panel" id="homeVideos"></section>
+      <section class="panel" data-mod="videos"><div class="panelBody" id="homeVideos"></div></section>
     </div>
     <div id="boardView" class="hidden"></div>
     <div id="notesView" class="hidden">
@@ -499,6 +600,7 @@
         <div class="noteSideHead"><h3>Pages</h3><button class="ghostBtn sm" id="btnNewPage">+ New page</button></div>
         <div id="noteTree"></div>
       </aside>
+      <div class="splitter" id="noteSplit" title="Drag to resize"></div>
       <section class="notePage" id="notePage"></section>
     </div>
     <div id="calendarView" class="hidden">
@@ -513,7 +615,9 @@
         </div>
         <div class="calGrid" id="calDows"></div>
         <div class="calGrid" id="calCells" style="margin-top:6px"></div>
+        <div class="splitter across" id="calTall" title="Drag to make the calendar taller"></div>
       </div>
+      <div class="splitter" id="calSplit" title="Drag to resize"></div>
       <div class="sidePanel">
         <h3>Upcoming</h3>
         <div id="upcomingList"></div>
@@ -661,38 +765,57 @@ const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
 
-// ---- known users ----
-const USERS = {
-  "ericblendy@gmail.com": { name: "Blendy", avatar: "https://i.pinimg.com/236x/66/0f/38/660f387cd455c350ea004b678a0165f2.jpg", color: "#FF3B4E" },
-  "okjluv.s@gmail.com": { name: "okJLUV", avatar: "https://yt3.googleusercontent.com/L6Rwi5dzdnUbSJOzwYlmjSfjz3m4eF5Yg5IxSnO4ZuwI5iMKMpD0UCGJgao4ZZUQNMgqOpmTRQ=s160-c-k-c0x00ffffff-no-rj", color: "#37C6C0" }
-};
-
 const STAGES = [
   { key: "idea", label: "Idea", color: "#5b6178" },
   { key: "scripting", label: "Scripting", color: "#8C7CFF" },
   { key: "filming", label: "Filming", color: "#F5A623" },
+  { key: "filmed", label: "Filmed", color: "#FF7A45" },
   { key: "editing", label: "Editing", color: "#FF3B4E" },
   { key: "titlethumb", label: "Title & Thumbnail", color: "#37C6C0" },
   { key: "published", label: "Published", color: "#4ADE80" }
 ];
 // Stages that have been removed: videos still saved with them show up here instead.
 const OLD_STAGES = { final: "editing", readyforrelease: "titlethumb" };
-const BOARD_STAGES = STAGES.filter(s => s.key !== 'idea' && s.key !== 'published');
+// Parked or finished stages live in a popup instead of on the board.
+const ARCHIVE_TABS = [['idea', '💡 Ideas'], ['filmed', '🎞️ Filmed'], ['published', '✅ Published']];
+const BOARD_STAGES = STAGES.filter(s => !ARCHIVE_TABS.some(t => t[0] === s.key));
 const HOME_STAGES = ['titlethumb', 'editing', 'filming', 'scripting'].map(k => STAGES.find(s => s.key === k));
-const CHANNELS = [
-  { key: "main", label: "Main" },
-  { key: "yaps", label: "Yaps" },
-  { key: "streams", label: "Streams" },
-  { key: "gaming", label: "Gaming" }
-];
-const EVENT_TYPES = [
-  { key: "deadline", label: "Video Deadline" },
-  { key: "stream", label: "Stream" },
-  { key: "release", label: "Product Release" },
-  { key: "community", label: "Community Event" }
-];
-const EVENT_COLORS = { deadline: 'var(--accent-3)', stream: 'var(--accent)', release: 'var(--success)', community: 'var(--accent-4)' };
-const CHANNEL_COLORS = { main: '#FF3B4E', yaps: '#8C7CFF', streams: '#F5A623', gaming: '#84CC16' };
+
+// Everything here can be changed in Settings and is shared by everyone.
+const DEFAULT_CONFIG = {
+  title: '', logo: '',
+  channels: [
+    { key: "main", label: "Main", color: '#FF3B4E' },
+    { key: "yaps", label: "Yaps", color: '#8C7CFF' },
+    { key: "streams", label: "Streams", color: '#F5A623' },
+    { key: "gaming", label: "Gaming", color: '#84CC16' }
+  ],
+  editors: [
+    { id: "ericblendy@gmail.com", name: "Blendy", color: "#FF3B4E", avatar: "https://i.pinimg.com/236x/66/0f/38/660f387cd455c350ea004b678a0165f2.jpg" },
+    { id: "okjluv.s@gmail.com", name: "okJLUV", color: "#37C6C0", avatar: "https://yt3.googleusercontent.com/L6Rwi5dzdnUbSJOzwYlmjSfjz3m4eF5Yg5IxSnO4ZuwI5iMKMpD0UCGJgao4ZZUQNMgqOpmTRQ=s160-c-k-c0x00ffffff-no-rj" }
+  ],
+  eventTypes: [
+    { key: "deadline", label: "Video Deadline", color: '#F5A623' },
+    { key: "stream", label: "Stream", color: '#FF3B4E' },
+    { key: "release", label: "Product Release", color: '#4ADE80' },
+    { key: "community", label: "Community Event", color: '#8C7CFF' }
+  ]
+};
+const mergeConfig = saved => {
+  const out = structuredClone(DEFAULT_CONFIG);
+  Object.keys(out).forEach(k => {
+    const v = saved?.[k];
+    if (Array.isArray(out[k]) ? Array.isArray(v) && v.length : typeof v === 'string') out[k] = v;
+  });
+  return out;
+};
+let config = mergeConfig({});
+try { config = mergeConfig(JSON.parse(localStorage.getItem('okjluv_config'))); } catch (e) {}
+const DEFAULT_PREFS = { theme: 'default', themedTags: false, custom: {} };
+let prefs = { ...DEFAULT_PREFS };
+try { prefs = { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem('okjluv_prefs_last')) }; } catch (e) {}
+const DEFAULT_LOGO = document.querySelector('link[rel="icon"]').href;
+
 const VIDEOS_ROOT = 'videos_root';   // virtual "Videos" folder in Notes
 const MAX_NOTE_BYTES = 900000;       // Firestore documents max out at 1 MiB
 
@@ -709,8 +832,7 @@ const today = new Date();
 calYear = today.getFullYear();
 calMonth = today.getMonth();
 
-let activeChannels = new Set(CHANNELS.map(c => c.key));
-let activeEditors = new Set([...Object.keys(USERS), 'unassigned']);
+const hiddenChannels = new Set(), hiddenEditors = new Set();
 
 const $ = id => document.getElementById(id);
 
@@ -738,26 +860,42 @@ function relTime(ts){
   const days = Math.floor(hrs / 24);
   return days + 'd ago';
 }
-function userBadge(email){
-  const u = USERS[email];
-  if (!u) return '';
-  return `<img class="avatar sm" style="--ring:${u.color}" src="${u.avatar}" title="${escapeHtml(u.name)}">`;
+const isHex = c => /^#[0-9a-f]{6}$/i.test(c);
+const safeColor = c => isHex(c) ? c.toLowerCase() : '#8b93a6';
+// With "theme colours" on, the theme's palette is used and saved colours are left untouched.
+const tagColor = (own, i) => prefs.themedTags ? themeNow().palette[((i % 8) + 8) % 8] : safeColor(own);
+const textOn = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 145 ? '#0F1115' : '#FFFFFF'; };
+const channelColor = c => tagColor(c.color, config.channels.findIndex(x => x.key === c.key));
+const editorColor = e => tagColor(e.color, config.editors.findIndex(x => x.id === e.id) + 4);
+const stageColor = s => tagColor(s.color, [6, 1, 2, 5, 0, 4, 3][STAGES.indexOf(s)]);
+const editorById = id => config.editors.find(e => e.id === id);
+const eventType = key => config.eventTypes.find(t => t.key === key) || { key, label: 'Event', color: '#8B93A6' };
+const eventColor = key => tagColor(eventType(key).color, [2, 0, 3, 1, 4, 5, 6, 7][Math.max(0, config.eventTypes.findIndex(t => t.key === key)) % 8]);
+function avatarHtml(u, size){
+  const cls = `avatar ${size}`, style = `--ring:${editorColor(u)}`, title = escapeHtml(u.name);
+  if (!u.avatar) return `<span class="${cls} initial" style="${style};background:${editorColor(u)};color:${textOn(editorColor(u))}" title="${title}">${escapeHtml((u.name || '?')[0].toUpperCase())}</span>`;
+  return picHtml(u.avatar, cls).replace('<img ', `<img style="${style}" title="${title}" `);
 }
+function userBadge(email){
+  const u = editorById(email);
+  return u ? avatarHtml(u, 'sm') : '';
+}
+const channelTag = c => `<span class="channelTag" style="--tag:${channelColor(c)}">${escapeHtml(c.label.toUpperCase())}</span>`;
 const stageOf = v => {
   const k = OLD_STAGES[v.stage] || v.stage;
   return STAGES.some(s => s.key === k) ? k : 'idea';
 };
-const channelOf = v => CHANNELS.find(c => c.key === v.channel) || CHANNELS[0];
+const channelOf = v => config.channels.find(c => c.key === v.channel) || config.channels[0];
 const videoById = id => videos.find(v => v.id === id);
 const noteById = id => notes.find(n => n.id === id);
-const passesFilters = v => activeChannels.has(channelOf(v).key) && activeEditors.has(v.editor || 'unassigned');
+const passesFilters = v => !hiddenChannels.has(channelOf(v).key) && !hiddenEditors.has(editorById(v.editor) ? v.editor : 'unassigned');
 const stamp = () => ({ lastEditedBy: currentUser.email, updatedAt: serverTimestamp() });
 
 function dbError(err){
   console.error(err);
   const el = $('dbWarning');
   el.textContent = err && err.code === 'permission-denied'
-    ? "Firestore blocked a request. Add rules for the new 'notes' and 'images' collections in the Firebase console, then reload."
+    ? "Firestore blocked a request. Check the rules in the Firebase console allow your account, then reload."
     : "Couldn't reach the database: " + (err && err.message || err);
   el.classList.remove('hidden');
 }
@@ -768,6 +906,7 @@ function openModal(html, onClose){
   bg.className = 'modalBg';
   bg.innerHTML = html;
   document.body.appendChild(bg);
+  hydrate(bg);
   let downOnBg = false;
   bg.close = () => { if (onClose && onClose() === false) return; closePopover(); bg.remove(); };
   bg.addEventListener('mousedown', e => { downOnBg = e.target === bg; });
@@ -1135,13 +1274,11 @@ $('btnLogout').addEventListener('click', async () => {
 
 onAuthStateChanged(auth, user => {
   if (user) {
-    const profile = USERS[user.email] || { name: user.email, avatar: '', color: '#8B93A6' };
-    currentUser = { email: user.email, ...profile };
+    currentUser = { email: user.email };
+    loadLayout();
     $('loginScreen').style.display = 'none';
     $('app').style.display = 'flex';
-    $('meAvatar').src = currentUser.avatar;
-    $('meAvatar').style.setProperty('--ring', currentUser.color);
-    $('meName').textContent = currentUser.name;
+    renderMe();
     startListeners();
     setView('home');
   } else {
@@ -1160,6 +1297,7 @@ onAuthStateChanged(auth, user => {
 function startListeners(){
   unsubscribers.forEach(u => u());
   unsubscribers = [
+    ...startSettingsListeners(),
     onSnapshot(query(collection(db, 'videos'), orderBy('createdAt', 'desc')), snap => {
       videos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       videosLoaded = true;
@@ -1240,47 +1378,39 @@ function setView(v){
     $(btn).classList.toggle('active', key === v);
     $(view).classList.toggle('hidden', key !== v);
   });
-  $('filterBar').classList.toggle('hidden', v !== 'board' && v !== 'home');
   $('filterBar').classList.toggle('home', v === 'home');
-  $('btnIdeas').classList.toggle('hidden', v !== 'board');
-  $('btnPublished').classList.toggle('hidden', v !== 'board');
+  $('filterBar').classList.toggle('bare', v === 'calendar' || v === 'notes');
+  ['btnIdeas', 'btnFilmed', 'btnPublished'].forEach(id => $(id).classList.toggle('hidden', v !== 'board'));
   if (v === 'calendar') renderCalendar();
   if (v === 'home') renderHome();
   if (v === 'notes') { renderTree(); refreshPage(); }
+  applyLayout();
 }
 
 // ================= FILTERS =================
 function renderFilterBar(){
-  $('channelFilters').innerHTML = CHANNELS.map(c => `
-    <label class="chip ${activeChannels.has(c.key) ? 'active' : ''}" data-group="channel" data-key="${c.key}" style="color:${activeChannels.has(c.key) ? CHANNEL_COLORS[c.key] : ''}">
-      <span class="chipDot" style="background:${CHANNEL_COLORS[c.key]}"></span>${escapeHtml(c.label)}
-    </label>`).join('');
-
-  const editorOptions = [
-    ...Object.entries(USERS).map(([email, u]) => ({ key: email, label: u.name, color: u.color })),
-    { key: 'unassigned', label: 'Unassigned', color: '#545C6C' }
-  ];
-  $('editorFilters').innerHTML = editorOptions.map(o => `
-    <label class="chip ${activeEditors.has(o.key) ? 'active' : ''}" data-group="editor" data-key="${o.key}" style="color:${activeEditors.has(o.key) ? o.color : ''}">
-      <span class="chipDot" style="background:${o.color}"></span>${escapeHtml(o.label)}
-    </label>`).join('');
-
-  document.querySelectorAll('.chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const set = chip.dataset.group === 'channel' ? activeChannels : activeEditors;
-      const key = chip.dataset.key;
+  const chip = (group, key, label, color, on) => `
+    <label class="chip ${on ? 'active' : ''}" data-group="${group}" data-key="${escapeHtml(key)}" style="color:${on ? color : ''}">
+      <span class="chipDot" style="background:${color}"></span>${escapeHtml(label)}
+    </label>`;
+  $('channelFilters').innerHTML = config.channels.map(c => chip('channel', c.key, c.label, channelColor(c), !hiddenChannels.has(c.key))).join('');
+  $('editorFilters').innerHTML = config.editors.map(u => chip('editor', u.id, u.name, editorColor(u), !hiddenEditors.has(u.id))).join('')
+    + chip('editor', 'unassigned', 'Unassigned', '#8B93A6', !hiddenEditors.has('unassigned'));
+  document.querySelectorAll('.chip').forEach(el => {
+    el.addEventListener('click', () => {
+      const set = el.dataset.group === 'channel' ? hiddenChannels : hiddenEditors;
+      const key = el.dataset.key;
       if (set.has(key)) set.delete(key); else set.add(key);
       renderFilterBar();
       renderHome();
       renderBoard();
+      renderArchive();
     });
   });
 }
-renderFilterBar();
-
 $('btnClearFilters').addEventListener('click', () => {
-  activeChannels = new Set(CHANNELS.map(c => c.key));
-  activeEditors = new Set([...Object.keys(USERS), 'unassigned']);
+  hiddenChannels.clear();
+  hiddenEditors.clear();
   renderFilterBar();
   renderHome();
   renderBoard();
@@ -1300,7 +1430,7 @@ function renderBoard(){
     return `
       <div class="col" data-stage="${stage.key}">
         <div class="colHead">
-          <h3><span class="stageDot" style="background:${stage.color}"></span>${stage.label}</h3>
+          <h3><span class="stageDot" style="background:${stageColor(stage)}"></span>${stage.label}</h3>
           <span class="count">${tiles.length}</span>
         </div>
         <div class="colBody">
@@ -1309,9 +1439,11 @@ function renderBoard(){
       </div>`;
   }).join('');
   bindVideoClicks(el);
+  bindColumnHandles();
   hydrate(el);
   const count = k => filtered.filter(v => stageOf(v) === k).length;
   $('btnIdeas').textContent = `💡 Ideas (${count('idea')})`;
+  $('btnFilmed').textContent = `🎞️ Filmed (${count('filmed')})`;
   $('btnPublished').textContent = `✅ Published (${count('published')})`;
 }
 
@@ -1320,15 +1452,17 @@ function thumbHtml(v){
 }
 const isOverdue = v => v.dueDate && v.dueDate < ymd() && stageOf(v) !== 'published';
 
+function uploadBadge(v){
+  const uploaded = !!(v.driveLink && v.driveLink.trim());
+  return `<span class="uploadBadge ${uploaded ? 'yes' : 'no'}" title="${uploaded ? 'Drive link is set' : 'No Drive link yet'}">${uploaded ? '✅ Uploaded' : '⬜ Not uploaded'}</span>`;
+}
 function tileHtml(v){
   const stageIdx = STAGES.findIndex(s => s.key === stageOf(v));
   const scrubber = STAGES.map((s, i) => {
     const filled = i <= stageIdx;
     const isCurrent = i === stageIdx;
-    return `<div class="seg ${filled ? 'filled' : ''} ${isCurrent ? 'current' : ''}" style="--seg-color:${s.color}"></div>`;
+    return `<div class="seg ${filled ? 'filled' : ''} ${isCurrent ? 'current' : ''}" style="--seg-color:${stageColor(s)}"></div>`;
   }).join('');
-  const uploaded = !!(v.driveLink && v.driveLink.trim());
-  const ch = channelOf(v);
 
   return `
     <div class="tile" data-video="${v.id}">
@@ -1338,14 +1472,14 @@ function tileHtml(v){
           ${thumbHtml(v)}
           <div class="tileInfo">
             <div class="tileInfoTop">
-              <span class="channelTag ${ch.key}">${ch.label.toUpperCase()}</span>
+              ${channelTag(channelOf(v))}
               <div class="tileAvatars">
                 ${v.editor ? userBadge(v.editor) : ''}
               </div>
             </div>
             <div class="tileInfoBottom">
               <span class="tileDue ${isOverdue(v) ? 'overdue' : ''}">${v.dueDate ? fmtDate(v.dueDate) : 'No due date'}</span>
-              <span class="uploadBadge ${uploaded ? 'yes' : 'no'}" title="${uploaded ? 'Drive link is set' : 'No Drive link yet'}">${uploaded ? '✅ Uploaded' : '⬜ Not uploaded'}</span>
+              ${uploadBadge(v)}
             </div>
           </div>
         </div>
@@ -1359,8 +1493,8 @@ let archive = null; // { bg, tab }
 function openArchive(tab){
   const bg = openModal(`
     <div class="modal wide archive">
-      <div class="modalHead"><h2>Ideas &amp; Published</h2><button class="closeX">✕</button></div>
-      <div class="viewSwitch archiveTabs"><button data-tab="idea">💡 Ideas</button><button data-tab="published">✅ Published</button></div>
+      <div class="modalHead"><h2>Ideas, Filmed &amp; Published</h2><button class="closeX">✕</button></div>
+      <div class="viewSwitch archiveTabs">${ARCHIVE_TABS.map(([k, label]) => `<button data-tab="${k}">${label}</button>`).join('')}</div>
       <div class="archiveGrid"></div>
     </div>`, () => { archive = null; });
   archive = { bg, tab };
@@ -1377,46 +1511,79 @@ function renderArchive(){
   hydrate(grid);
 }
 $('btnIdeas').addEventListener('click', () => openArchive('idea'));
+$('btnFilmed').addEventListener('click', () => openArchive('filmed'));
 $('btnPublished').addEventListener('click', () => openArchive('published'));
 
 // ================= VIDEO MODAL =================
 $('btnAddVideo').addEventListener('click', () => openVideoModal(null));
 
-// Picture field: upload, drop, paste, or a link.
-function thumbField(host, label, initial, { store, onChange } = {}){
+// Picture field: upload, drop, paste, or a link. Fields sharing a `group` can be dragged onto each other to swap.
+async function downloadPicture(value, name){
+  const src = value.startsWith('img:') ? await loadImage(value.slice(4)) : value;
+  if (!src) return;
+  const img = new window.Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    c.getContext('2d').drawImage(img, 0, 0);
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/jpeg', 0.92);      // JPG: YouTube doesn't take WebP thumbnails
+    a.download = name.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 80) + '.jpg';
+    a.click();
+  };
+  img.src = src;
+}
+function thumbField(host, label, initial, { store, onChange, noDownload, group, name } = {}){
   // Video pictures go to the database by default; `store` lets a caller keep them elsewhere.
   store = store || (file => uploadImage(file, 1280));
   let value = initial || '';
   host.className = 'field thumbField';
-  host.innerHTML = `<label>${label}</label><div class="drop" tabindex="0"></div>
-    <div class="line"><input placeholder="or paste a link"><button type="button" class="ghostBtn sm" title="Remove picture">✕</button></div>`;
-  const drop = host.querySelector('.drop'), input = host.querySelector('input');
+  host.innerHTML = `<label>${label}</label><div class="dropWrap"><div class="drop" tabindex="0"></div><button type="button" class="dl hidden" title="Download">⬇</button></div>
+    <div class="line"><input placeholder="or paste a link"><button type="button" class="ghostBtn sm clear" title="Remove picture">✕</button></div>`;
+  const drop = host.querySelector('.drop'), input = host.querySelector('input'), dl = host.querySelector('.dl');
   let busy = Promise.resolve();
   const uploaded = () => /^(img|data):/.test(value);
-  function show(){
+  function paint(){
     drop.innerHTML = value ? picHtml(value, '') : 'Click, drop or paste<br>a picture';
+    drop.draggable = !!(group && value);
+    drop.title = drop.draggable ? 'Drag onto another box to swap them' : '';
+    dl.classList.toggle('hidden', noDownload || !uploaded());
     hydrate(drop);
+  }
+  function show(){
+    paint();
     input.value = uploaded() ? '' : value;
     input.placeholder = uploaded() ? 'Uploaded ✓' : 'or paste a link';
   }
+  const field = { get: () => value, set: v => { value = v; show(); onChange?.(value); }, ready: () => busy };
+  const index = group ? group.push(field) - 1 : 0;
   function upload(file){
     drop.textContent = 'Uploading…';
-    busy = store(file).then(ref => { if (ref) { value = ref; onChange?.(value); } show(); });
+    busy = store(file).then(ref => { if (ref) field.set(ref); else show(); });
   }
+  const swapType = 'application/x-okjluv-thumb';
   drop.addEventListener('click', () => pickFile(upload));
   drop.addEventListener('keydown', e => { if (e.key === 'Enter') pickFile(upload); });
+  drop.addEventListener('dragstart', e => { e.dataTransfer.clearData(); e.dataTransfer.setData(swapType, String(index)); e.dataTransfer.effectAllowed = 'move'; });
   drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = imageFiles(e.dataTransfer.files)[0]; if (f) upload(f); });
-  host.addEventListener('paste', e => { const f = imageFiles(e.clipboardData.files)[0]; if (f) { e.preventDefault(); upload(f); } });
-  input.addEventListener('input', () => {
-    value = input.value.trim();
-    drop.innerHTML = value ? picHtml(value, '') : 'Click, drop or paste<br>a picture';
-    onChange?.(value);
+  drop.addEventListener('drop', e => {
+    e.preventDefault(); drop.classList.remove('over');
+    const from = e.dataTransfer.getData(swapType);
+    if (from !== '') {
+      const other = group?.[+from];
+      if (other && other !== field) { const theirs = other.get(); other.set(value); field.set(theirs); }
+      return;
+    }
+    const f = imageFiles(e.dataTransfer.files)[0];
+    if (f) upload(f);
   });
-  host.querySelector('button').addEventListener('click', () => { value = ''; show(); onChange?.(value); });
+  host.addEventListener('paste', e => { const f = imageFiles(e.clipboardData.files)[0]; if (f) { e.preventDefault(); upload(f); } });
+  input.addEventListener('input', () => { value = input.value.trim(); paint(); onChange?.(value); });
+  host.querySelector('.clear').addEventListener('click', () => field.set(''));
+  dl.addEventListener('click', () => downloadPicture(value, name ? name() : 'picture'));
   show();
-  return { get: () => value, ready: () => busy };
+  return field;
 }
 
 async function openVideoModal(v){
@@ -1440,7 +1607,7 @@ async function openVideoModal(v){
         <div class="field">
           <label>Channel</label>
           <select id="f_channel">
-            ${CHANNELS.map(c => `<option value="${c.key}" ${(v?.channel || 'main') === c.key ? 'selected' : ''}>${c.label}</option>`).join('')}
+            ${config.channels.map(c => `<option value="${escapeHtml(c.key)}" ${channelOf(v || {}).key === c.key ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}
           </select>
         </div>
         <div class="field">
@@ -1455,7 +1622,7 @@ async function openVideoModal(v){
           <label>Editor</label>
           <select id="f_editor">
             <option value="" ${!v?.editor ? 'selected' : ''}>— unassigned —</option>
-            ${Object.entries(USERS).map(([email, u]) => `<option value="${email}" ${v?.editor===email?'selected':''}>${escapeHtml(u.name)}</option>`).join('')}
+            ${config.editors.map(u => `<option value="${escapeHtml(u.id)}" ${v?.editor===u.id?'selected':''}>${escapeHtml(u.name)}</option>`).join('')}
           </select>
         </div>
         <div class="field">
@@ -1492,11 +1659,9 @@ async function openVideoModal(v){
       draft?.destroy();
     });
   const q = sel => bg.querySelector(sel);
-  const thumbs = [
-    thumbField(q('#f_thumb'), 'Thumbnail', v?.thumbnailUrl),
-    thumbField(q('#f_thumb1'), 'Alt thumbnail 1', v?.altThumbnail1),
-    thumbField(q('#f_thumb2'), 'Alt thumbnail 2', v?.altThumbnail2)
-  ];
+  const group = [];
+  const thumbs = [['#f_thumb', 'Thumbnail', 'thumbnailUrl'], ['#f_thumb1', 'Alt thumbnail 1', 'altThumbnail1'], ['#f_thumb2', 'Alt thumbnail 2', 'altThumbnail2']]
+    .map(([sel, label, key]) => thumbField(q(sel), label, v?.[key], { group, name: () => `${q('#f_title').value || 'video'} ${label}` }));
   if (isNew) draft = createEditor(q('#f_notes'), '');
   else if (noteById(videoPageId(v.id))) binding = bindEditor(videoPageId(v.id), q('#f_notes'), q('#f_saveState'));
   else q('#f_notes').textContent = "Notes can't be loaded — see the warning at the top of the page.";
@@ -1624,7 +1789,7 @@ function renderCalendar(){
     return `
       <div class="calCell ${c.outside ? 'outside' : ''} ${c.dateStr === todayStr ? 'today' : ''}" data-date="${c.dateStr || ''}">
         <span class="dnum">${c.day}</span>
-        ${dayEvents.slice(0,3).map(e => `<div class="evtChip ${e.type}" data-id="${e.id}">${escapeHtml(e.title)}</div>`).join('')}
+        ${dayEvents.slice(0,3).map(e => `<div class="evtChip" style="background:${eventColor(e.type)};color:${textOn(eventColor(e.type))}" data-id="${e.id}">${escapeHtml(e.title)}</div>`).join('')}
         ${dayEvents.length > 3 ? `<span style="font-size:10px;color:var(--text-faint)">+${dayEvents.length-3} more</span>` : ''}
       </div>`;
   }).join('');
@@ -1641,12 +1806,14 @@ function renderCalendar(){
     });
   });
 
+  document.querySelector('.legend').innerHTML = config.eventTypes.map(t => `<span><i class="evtDot" style="background:${eventColor(t.key)}"></i>${escapeHtml(t.label)}</span>`).join('');
+
   // upcoming list
   const upcoming = events.filter(e => e.date >= todayStr).slice(0, 8);
   document.getElementById('upcomingList').innerHTML = upcoming.length
     ? upcoming.map(e => `
         <div class="sideEvt" data-id="${e.id}">
-          <span class="evtDot ${e.type}"></span>
+          <span class="evtDot" style="background:${eventColor(e.type)}"></span>
           <div>
             <div class="sideEvtTitle">${escapeHtml(e.title)}</div>
             <div class="sideEvtDate">${fmtDate(e.date)}</div>
@@ -1681,7 +1848,7 @@ function openEventModal(ev, prefillDate){
         <div class="field">
           <label>Type</label>
           <select id="e_type">
-            ${EVENT_TYPES.filter(t => t.key !== 'deadline' || ev?.type === 'deadline').map(t => `<option value="${t.key}" ${(ev?.type||'release')===t.key?'selected':''}>${t.label}</option>`).join('')}
+            ${config.eventTypes.filter(t => t.key !== 'deadline' || ev?.type === 'deadline').map(t => `<option value="${escapeHtml(t.key)}" ${(ev?.type||'release')===t.key?'selected':''}>${escapeHtml(t.label)}</option>`).join('')}
           </select>
         </div>
       </div>
@@ -1740,105 +1907,6 @@ function openEventModal(ev, prefillDate){
   }
 }
 
-// ================= SETTINGS / THEME =================
-const THEME_VARS = [
-  { key: '--accent', label: 'Accent (main / stream)' },
-  { key: '--accent-2', label: 'Accent 2 (side / calendar)' },
-  { key: '--accent-3', label: 'Accent 3 (deadline)' },
-  { key: '--accent-4', label: 'Accent 4 (community)' },
-  { key: '--bg', label: 'Background' },
-  { key: '--surface', label: 'Surface' }
-];
-function loadTheme(){
-  const saved = JSON.parse(localStorage.getItem('okjluv_theme') || '{}');
-  Object.entries(saved).forEach(([k,v]) => document.documentElement.style.setProperty(k, v));
-}
-loadTheme();
-
-// Login screen background. Kept in this browser, because it has to show before anyone signs in.
-let loginBg = '';
-try { loginBg = localStorage.getItem('okjluv_login_bg') || ''; } catch (e) {}
-function applyLoginBg(){
-  const ok = /^(https?:|data:image\/)/i.test(loginBg);
-  $('loginScreen').style.backgroundImage = ok ? `url(${JSON.stringify(loginBg)})` : '';
-}
-applyLoginBg();
-function setLoginBg(value){
-  loginBg = value;
-  applyLoginBg();
-  try { localStorage.setItem('okjluv_login_bg', value); }
-  catch (e) { alert("This browser couldn't save that background. Try a smaller picture or a link."); }
-}
-
-// Homepage view: "original" (large tiles, the default) or "small". Remembered per browser.
-function applyHomeView(view){
-  $('homeView').classList.toggle('large', view !== 'small');
-}
-let homeViewMode = 'original';
-try { homeViewMode = localStorage.getItem('okjluv_home_view') || 'original'; } catch (e) {}
-applyHomeView(homeViewMode);
-
-document.getElementById('btnSettings').addEventListener('click', () => {
-  const bg = document.createElement('div');
-  bg.className = 'modalBg';
-  const current = getComputedStyle(document.documentElement);
-  bg.innerHTML = `
-    <div class="modal" style="max-width:380px">
-      <div class="modalHead">
-        <h2>Settings</h2>
-        <button class="closeX">✕</button>
-      </div>
-      <div class="field">
-        <label>Homepage view</label>
-        <select id="s_homeView">
-          <option value="original" ${homeViewMode !== 'small' ? 'selected' : ''}>Original (large)</option>
-          <option value="small" ${homeViewMode === 'small' ? 'selected' : ''}>Small</option>
-        </select>
-      </div>
-      <div id="s_loginBg"></div>
-      <label>Theme colours</label>
-      ${THEME_VARS.map(t => `
-        <div class="swatchRow">
-          <span>${t.label}</span>
-          <input type="color" data-var="${t.key}" value="${rgbToHex(current.getPropertyValue(t.key).trim())}">
-        </div>`).join('')}
-      <div class="modalFoot" style="justify-content:flex-end">
-        <button class="ghostBtn" id="btnResetTheme">Reset colours</button>
-      </div>
-    </div>`;
-  document.body.appendChild(bg);
-  bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
-  bg.querySelector('.closeX').addEventListener('click', () => bg.remove());
-  thumbField(bg.querySelector('#s_loginBg'), 'Login screen background', loginBg, {
-    store: file => compressImage(file, 2560).catch(err => { alert('Upload failed: ' + err.message); return null; }),
-    onChange: setLoginBg
-  });
-  bg.querySelector('#s_homeView').addEventListener('change', e => {
-    homeViewMode = e.target.value;
-    try { localStorage.setItem('okjluv_home_view', homeViewMode); } catch (err) {}
-    applyHomeView(homeViewMode);
-  });
-  bg.querySelectorAll('input[type=color]').forEach(inp => {
-    inp.addEventListener('input', () => {
-      document.documentElement.style.setProperty(inp.dataset.var, inp.value);
-      const saved = JSON.parse(localStorage.getItem('okjluv_theme') || '{}');
-      saved[inp.dataset.var] = inp.value;
-      localStorage.setItem('okjluv_theme', JSON.stringify(saved));
-      renderAll();
-    });
-  });
-  bg.querySelector('#btnResetTheme').addEventListener('click', () => {
-    localStorage.removeItem('okjluv_theme');
-    location.reload();
-  });
-});
-function rgbToHex(c){
-  if (c.startsWith('#')) return c;
-  const m = c.match(/\d+/g);
-  if (!m) return '#000000';
-  return '#' + m.slice(0,3).map(n => (+n).toString(16).padStart(2,'0')).join('');
-}
-
 
 // ================= HOME =================
 function relDay(dateStr){
@@ -1859,7 +1927,7 @@ function renderHome(){
   const past = events.filter(e => e.date < now).slice(-1);
   const soon = events.filter(e => e.date >= now).slice(0, 8);
   const evBtn = (e, isPast) => `
-    <button class="homeEvt ${isPast ? 'past' : ''}" data-event="${e.id}" style="--c:${EVENT_COLORS[e.type] || 'var(--border)'}">
+    <button class="homeEvt ${isPast ? 'past' : ''}" data-event="${e.id}" style="--c:${eventColor(e.type)}">
       <span class="when">${fmtDate(e.date)}</span><span class="what">${escapeHtml(e.title)}</span>
       <span class="rel">${isPast ? 'passed · ' : ''}${relDay(e.date)}</span>
     </button>`;
@@ -1887,18 +1955,24 @@ function renderHome(){
   const vEl = $('homeVideos');
   vEl.innerHTML = HOME_STAGES.map(s => {
     const list = filtered.filter(v => stageOf(v) === s.key).sort(byDue);
-    return `<div class="homeStage"><h3><span class="stageDot" style="background:${s.color}"></span>${s.label}<span class="count">${list.length}</span></h3>
+    return `<div class="homeStage"><h3><span class="stageDot" style="background:${stageColor(s)}"></span>${s.label}<span class="count">${list.length}</span></h3>
       ${list.length ? list.map(v => `
         <div class="homeRow" data-video="${v.id}">
           ${thumbHtml(v)}
           <span class="t">${escapeHtml(v.title || 'Untitled video')}</span>
-          <span class="channelTag ${channelOf(v).key}">${channelOf(v).label.toUpperCase()}</span>
-          ${v.dueDate ? `<span class="tileDue ${isOverdue(v) ? 'overdue' : ''}">${fmtDate(v.dueDate)}</span>` : ''}
-          ${v.editor ? userBadge(v.editor) : ''}
+          <div class="homeMeta">
+            <div class="homeMetaTop">
+              ${channelTag(channelOf(v))}
+              ${v.dueDate ? `<span class="tileDue ${isOverdue(v) ? 'overdue' : ''}">${fmtDate(v.dueDate)}</span>` : ''}
+              ${v.editor ? userBadge(v.editor) : ''}
+            </div>
+            ${uploadBadge(v)}
+          </div>
         </div>`).join('') : '<div class="homeNone">Nothing here</div>'}
     </div>`;
   }).join('') + `<div class="homeButtons">
       <button class="ghostBtn" data-archive="idea">💡 Ideas (${filtered.filter(v => stageOf(v) === 'idea').length})</button>
+      <button class="ghostBtn" data-archive="filmed">🎞️ Filmed (${filtered.filter(v => stageOf(v) === 'filmed').length})</button>
       <button class="ghostBtn" data-archive="published">✅ Completed (${filtered.filter(v => stageOf(v) === 'published').length})</button>
     </div>`;
   bindVideoClicks(vEl);
@@ -1917,7 +1991,7 @@ function snippet(html){
 }
 // Videos > channel > video pages. The folders aren't stored: they follow each video's channel.
 const channelFolder = key => VIDEOS_ROOT + '_' + key;
-const folderChannel = id => CHANNELS.find(c => channelFolder(c.key) === id);
+const folderChannel = id => config.channels.find(c => channelFolder(c.key) === id);
 const isFolder = id => id === VIDEOS_ROOT || !!folderChannel(id);
 // One step up the tree from any page or folder id.
 function upOf(id){
@@ -2006,7 +2080,7 @@ function renderTree(){
     const folder = isFolder(id);
     // Only channels that have videos get a folder.
     const kids = id === VIDEOS_ROOT
-      ? CHANNELS.map(c => ({ id: channelFolder(c.key), label: c.label })).filter(f => childrenOf(f.id).length)
+      ? config.channels.map(c => ({ id: channelFolder(c.key), label: c.label })).filter(f => childrenOf(f.id).length)
       : childrenOf(id);
     const count = id === VIDEOS_ROOT ? kids.reduce((sum, f) => sum + childrenOf(f.id).length, 0) : kids.length;
     const open = expanded.has(id);
@@ -2014,7 +2088,7 @@ function renderTree(){
     row.className = 'treeRow' + (id === currentPageId ? ' active' : '');
     row.style.paddingLeft = (6 + depth * 16) + 'px';
     row.innerHTML = `<button class="tw">${kids.length ? (open ? '▼' : '▶') : ''}</button>
-      ${folderChannel(id) ? `<span class="emoIcon"><span class="stageDot" style="background:${CHANNEL_COLORS[folderChannel(id).key]}"></span></span>` : iconHtml(folder ? '🎬' : pageIcon(n))}
+      ${folderChannel(id) ? `<span class="emoIcon"><span class="stageDot" style="background:${channelColor(folderChannel(id))}"></span></span>` : iconHtml(folder ? '🎬' : pageIcon(n))}
       <span class="name">${escapeHtml(folder ? n.label : pageTitle(n))}</span>
       ${!folder && n.pinned ? '<span title="Pinned">📌</span>' : ''}
       ${folder ? `<span style="font-size:11px">${count}</span>` : '<button class="add" title="Add a page inside">+</button>'}`;
@@ -2174,6 +2248,549 @@ async function deletePage(id){
   refreshPage();
 }
 
+
+// ================= THEMES =================
+const theme = (name, v, palette) => ({ name, vars: v, palette });
+const vars = (bg, s1, s2, s3, border, text, dim, faint, accent, accent2, a3, a4, success, glow, onAccent, scheme) => ({
+  '--bg': bg, '--surface': s1, '--surface-2': s2, '--surface-3': s3, '--border': border, '--text': text, '--text-dim': dim, '--text-faint': faint,
+  '--accent': accent, '--accent-2': accent2, '--accent-3': a3, '--accent-4': a4, '--success': success, '--glow': glow, '--on-accent': onAccent, '--scheme': scheme
+});
+// palette order: red, violet, amber, green, teal, pink, blue, lime (the "themed tags" colours)
+const THEMES = {
+  default: theme('Default', vars('#0F1115','#181B21','#1F232B','#262B34','#2A2F3A','#EDEFF4','#8B93A6','#545C6C','#FF3B4E','#37C6C0','#F5A623','#8C7CFF','#4ADE80','#191d26','#ffffff','dark'),
+    ['#FF3B4E','#8C7CFF','#F5A623','#84CC16','#37C6C0','#E85DFF','#3B82F6','#4ADE80']),
+  dark: theme('Dark', vars('#121212','#1B1B1B','#232323','#2D2D2D','#343434','#E8E8E8','#9C9C9C','#686868','#E5484D','#6CA8DC','#D9A441','#9B8CE0','#62C08A','#1a1a1a','#ffffff','dark'),
+    ['#E5757A','#A598DE','#D9A95C','#8FBF6A','#62B5AE','#CE88C4','#6CA8DC','#62C08A']),
+  light: theme('Light', vars('#F3F4F7','#FFFFFF','#EEF0F4','#E2E5EC','#D5D9E2','#191C23','#565E6E','#848C9C','#D9213A','#0B7F7A','#B06D00','#6449D6','#128A43','#FFFFFF','#ffffff','light'),
+    ['#C81E3A','#6449D6','#A86400','#4D7C0F','#0B7F7A','#B0259B','#1D5FD0','#128A43']),
+  darkest: theme('Darkest', vars('#000000','#080808','#101010','#1A1A1A','#202020','#D6D6D6','#7C7C7C','#4C4C4C','#D9364A','#2FA8A3','#C98A1E','#7566D9','#3BB86A','#000000','#ffffff','dark'),
+    ['#D9364A','#7566D9','#C98A1E','#6BA514','#2FA8A3','#B84BCB','#2F6BCB','#3BB86A']),
+  neon: theme('Neon', vars('#07070C','#0E0F18','#151724','#1E2133','#2B2F4A','#F2F6FF','#9AA3C7','#5D658C','#FF2BD6','#00F0FF','#FFE600','#A855F7','#39FF14','#17102E','#14000F','dark'),
+    ['#FF2D6B','#B14CFF','#FFE600','#39FF14','#00F0FF','#FF2BD6','#2E8BFF','#00FFA3']),
+  cyberpunk: theme('Cyberpunk', vars('#0C0A12','#16121F','#1F1A2B','#2A2339','#3C3350','#F4F1FA','#A89FC0','#6B6285','#FCEE0A','#02D7F2','#FF9F1C','#FF2A6D','#05FFA1','#221433','#121005','dark'),
+    ['#FF2A6D','#B967FF','#FCEE0A','#05FFA1','#02D7F2','#FF71CE','#4D7CFF','#C6FF00']),
+  vicecity: theme('Vice City', vars('#190A2C','#241040','#2F1754','#3C2068','#4C2B7A','#FFF0FA','#C9A6DA','#8E6BAB','#FF5FA2','#3DE8E0','#FFB35C','#B77CFF','#6CF5B0','#561A52','#2A0520','dark'),
+    ['#FF5FA2','#B77CFF','#FFB35C','#6CF5B0','#3DE8E0','#FF8AD8','#6FA8FF','#F9F871'])
+};
+const CUSTOM_VARS = [['--accent', 'Accent'], ['--accent-2', 'Accent 2'], ['--bg', 'Background'], ['--surface', 'Surface']];
+const themeNow = () => THEMES[prefs.theme] || THEMES.default;
+function applyTheme(){
+  const root = document.documentElement.style;
+  Object.entries(themeNow().vars).forEach(([k, v]) => root.setProperty(k, v));
+  Object.entries(prefs.custom || {}).forEach(([k, v]) => { if (CUSTOM_VARS.some(c => c[0] === k) && isHex(v)) root.setProperty(k, v); });
+}
+
+// Theme choice is per user: saved to the account, cached here so it applies instantly.
+function cachePrefs(){
+  try {
+    localStorage.setItem('okjluv_prefs_last', JSON.stringify(prefs));
+    if (currentUser) localStorage.setItem('okjluv_prefs_' + currentUser.email, JSON.stringify(prefs));
+  } catch (e) {}
+}
+function refreshColours(){ applyTheme(); renderFilterBar(); renderAll(); renderCalendar(); }
+function savePrefs(patch){
+  prefs = { ...prefs, ...patch };
+  cachePrefs();
+  refreshColours();
+  setDoc(doc(db, 'prefs', currentUser.email), prefs).catch(dbError);
+}
+
+// ================= SHARED SETTINGS (same for everyone) =================
+function cacheConfig(){ try { localStorage.setItem('okjluv_config', JSON.stringify(config)); } catch (e) {} }
+function applyBranding(){
+  const title = (config.title || '').trim();
+  document.title = title || 'okJLUV Dashboard';
+  const logo = /^(https?:|data:image\/)/i.test(config.logo) ? config.logo : DEFAULT_LOGO;
+  document.querySelector('link[rel="icon"]').href = logo;
+  document.querySelectorAll('.brand').forEach(b => {
+    b.lastChild.textContent = title || (b.closest('#loginScreen') ? 'okJLUV Dashboard' : 'okJLUV Production Dashboard');
+    b.querySelector('.dot').style.backgroundImage = `url(${JSON.stringify(logo)})`;
+  });
+}
+function renderMe(){
+  if (!currentUser) return;
+  const me = editorById(currentUser.email) || { name: currentUser.email, color: '#8B93A6', avatar: '' };
+  $('meName').textContent = me.name;
+  $('meChip').innerHTML = avatarHtml(me, '');
+  hydrate($('meChip'));
+}
+function applyConfig(){
+  applyBranding();
+  renderMe();
+  renderFilterBar();
+  renderAll();
+  renderCalendar();
+  if (settingsOpen && !settingsOpen.pane.contains(document.activeElement)) renderSettings();
+}
+function saveConfig(patch){
+  config = { ...config, ...patch };
+  cacheConfig();
+  applyConfig();
+  setDoc(doc(db, 'config', 'app'), { ...patch, ...stamp() }, { merge: true }).catch(dbError);
+}
+function startSettingsListeners(){
+  const email = currentUser.email;
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem('okjluv_prefs_' + email)); } catch (e) {}
+  prefs = { ...DEFAULT_PREFS, ...(cached || {}) };
+  applyTheme();
+  return [
+    onSnapshot(doc(db, 'config', 'app'), snap => {
+      config = mergeConfig(snap.exists() ? snap.data() : {});
+      cacheConfig();
+      applyConfig();
+    }, dbError),
+    onSnapshot(doc(db, 'prefs', email), snap => {
+      if (snap.exists()) prefs = { ...DEFAULT_PREFS, ...snap.data() };
+      else {
+        // First run: carry over colours picked with the old theme menu.
+        try {
+          const old = JSON.parse(localStorage.getItem('okjluv_theme') || '{}');
+          prefs.custom = Object.fromEntries(Object.entries(old).filter(([k]) => CUSTOM_VARS.some(c => c[0] === k)));
+        } catch (e) {}
+      }
+      cachePrefs();
+      refreshColours();
+    }, dbError)
+  ];
+}
+
+// ================= SETTINGS WINDOW =================
+// Login screen background. Kept in this browser, because it has to show before anyone signs in.
+let loginBg = '';
+try { loginBg = localStorage.getItem('okjluv_login_bg') || ''; } catch (e) {}
+function applyLoginBg(){
+  const ok = /^(https?:|data:image\/)/i.test(loginBg);
+  $('loginScreen').style.backgroundImage = ok ? `url(${JSON.stringify(loginBg)})` : '';
+}
+function setLoginBg(value){
+  loginBg = value;
+  applyLoginBg();
+  try { localStorage.setItem('okjluv_login_bg', value); }
+  catch (e) { alert("This browser couldn't save that background. Try a smaller picture or a link."); }
+}
+// Homepage view: "original" (large tiles, the default) or "small". Remembered per browser.
+function applyHomeView(view){ $('homeView').classList.toggle('large', view !== 'small'); }
+let homeViewMode = 'original';
+try { homeViewMode = localStorage.getItem('okjluv_home_view') || 'original'; } catch (e) {}
+
+const debounce = (fn, ms) => { let t; return v => { clearTimeout(t); t = setTimeout(() => fn(v), ms); }; };
+const smallPicture = size => file => compressImage(file, size).catch(err => { alert('Upload failed: ' + err.message); return null; });
+const SECTIONS = ['General', 'User', 'Videos', 'Calendar', 'Theme', 'About'];
+let settingsOpen = null; // { bg, pane, section }
+
+$('btnSettings').addEventListener('click', () => {
+  const bg = openModal(`
+    <div class="modal settings">
+      <div class="modalHead"><h2>Settings</h2><button class="closeX">✕</button></div>
+      <div class="setBody">
+        <nav class="setNav">${SECTIONS.map(s => `<button data-s="${s}">${s}</button>`).join('')}</nav>
+        <div class="setPane"></div>
+      </div>
+    </div>`, () => { settingsOpen = null; });
+  settingsOpen = { bg, pane: bg.querySelector('.setPane'), section: 'General' };
+  bg.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { settingsOpen.section = b.dataset.s; renderSettings(); }));
+  renderSettings();
+});
+
+// One editable list (editors, channels, calendar categories): colour, name, remove.
+function listEditor(host, { title, key, canRemove, onRemove, addLabel, makeNew, picture, note }){
+  const list = config[key];
+  const box = document.createElement('div');
+  box.className = 'setList';
+  box.innerHTML = `<label>${title}</label>${note ? `<p class="hint">${note}</p>` : ''}` + list.map((item, i) => `
+    <div class="setRow" data-i="${i}">
+      <input type="color" value="${safeColor(item.color)}" title="Colour">
+      ${picture ? `<button type="button" class="avatarBtn" title="Change picture">${avatarHtml(item, '')}</button>` : ''}
+      <input class="nameIn" value="${escapeHtml(item.name ?? item.label)}" maxlength="40">
+      <button type="button" class="ghostBtn sm del" title="Remove" ${canRemove(item) ? '' : 'disabled'}>✕</button>
+    </div>`).join('') + `<button type="button" class="ghostBtn sm add">+ ${addLabel}</button>`;
+  host.appendChild(box);
+  hydrate(box);
+  const idOf = item => item.id ?? item.key;
+  box.querySelectorAll('.setRow').forEach(row => {
+    const id = idOf(list[row.dataset.i]);
+    const update = patch => saveConfig({ [key]: config[key].map(x => idOf(x) === id ? { ...x, ...patch } : x) });
+    row.querySelector('input[type=color]').addEventListener('change', e => update({ color: e.target.value }));
+    row.querySelector('.nameIn').addEventListener('change', e => {
+      const name = e.target.value.trim();
+      if (name) update(picture ? { name } : { label: name });
+    });
+    row.querySelector('.avatarBtn')?.addEventListener('click', () => pickFile(async f => {
+      const data = await smallPicture(192)(f);
+      if (data) { update({ avatar: data }); renderSettings(); }
+    }));
+    row.querySelector('.del').addEventListener('click', async () => {
+      const item = config[key].find(x => idOf(x) === id);
+      if (await onRemove(item)) renderSettings();
+    });
+  });
+  box.querySelector('.add').addEventListener('click', () => {
+    saveConfig({ [key]: [...config[key], makeNew(config[key].length)] });
+    renderSettings();
+  });
+}
+const newId = prefix => prefix + Date.now().toString(36);
+const nextColour = i => {
+  const used = [...config.channels, ...config.editors, ...config.eventTypes].map(x => safeColor(x.color));
+  return THEMES.default.palette.find(c => !used.includes(c.toLowerCase())) || THEMES.default.palette[i % 8];
+};
+async function moveDocs(col, items, patch){
+  if (!items.length) return;
+  const batch = writeBatch(db);
+  items.forEach(x => batch.update(doc(db, col, x.id), patch));
+  await batch.commit().catch(dbError);
+}
+
+const settingsPages = {
+  General(pane){
+    pane.innerHTML = `
+      <div class="field"><label>Page title <span class="shared">everyone</span></label>
+        <div class="line"><input id="s_title" maxlength="60" placeholder="okJLUV Production Dashboard" value="${escapeHtml(config.title)}"><button class="ghostBtn sm" id="s_titleReset">Default</button></div></div>
+      <div id="s_logo"></div>
+      <button class="ghostBtn sm" id="s_logoReset" style="margin-bottom:16px">Default logo</button>
+      <div class="field"><label>Homepage view</label>
+        <select id="s_homeView">
+          <option value="original" ${homeViewMode !== 'small' ? 'selected' : ''}>Original (large)</option>
+          <option value="small" ${homeViewMode === 'small' ? 'selected' : ''}>Small</option>
+        </select></div>
+      <div id="s_loginBg"></div>`;
+    const q = s => pane.querySelector(s);
+    q('#s_title').addEventListener('change', e => saveConfig({ title: e.target.value.trim() }));
+    q('#s_titleReset').addEventListener('click', () => { q('#s_title').value = ''; saveConfig({ title: '' }); });
+    thumbField(q('#s_logo'), 'Page logo <span class="shared">everyone</span>', config.logo, { store: smallPicture(128), onChange: debounce(v => saveConfig({ logo: v }), 500), noDownload: true });
+    q('#s_logo').classList.add('square');
+    q('#s_logoReset').addEventListener('click', () => { saveConfig({ logo: '' }); renderSettings(); });
+    thumbField(q('#s_loginBg'), 'Login screen background (this browser)', loginBg, { store: smallPicture(2560), onChange: setLoginBg, noDownload: true });
+    q('#s_homeView').addEventListener('change', e => {
+      homeViewMode = e.target.value;
+      try { localStorage.setItem('okjluv_home_view', homeViewMode); } catch (err) {}
+      applyHomeView(homeViewMode);
+    });
+  },
+  User(pane){
+    const email = currentUser.email;
+    const me = editorById(email) || { id: email, name: email, color: '#8B93A6', avatar: '' };
+    const update = patch => saveConfig({ editors: editorById(email)
+      ? config.editors.map(e => e.id === email ? { ...e, ...patch } : e)
+      : [...config.editors, { ...me, ...patch }] });
+    pane.innerHTML = `
+      <p class="hint">Signed in as ${escapeHtml(email)}</p>
+      <div class="field"><label>Display name</label><input id="s_name" maxlength="40" value="${escapeHtml(me.name)}"></div>
+      <div id="s_avatar"></div>
+      <div class="swatchRow"><span>Your colour</span><input type="color" id="s_color" value="${safeColor(me.color)}"></div>
+      <button class="ghostBtn sm" id="s_userReset">Reset to default</button>`;
+    pane.querySelector('#s_name').addEventListener('change', e => { if (e.target.value.trim()) update({ name: e.target.value.trim() }); });
+    pane.querySelector('#s_color').addEventListener('change', e => update({ color: e.target.value }));
+    thumbField(pane.querySelector('#s_avatar'), 'Display picture', me.avatar, { store: smallPicture(192), onChange: debounce(v => update({ avatar: v }), 500), noDownload: true });
+    pane.querySelector('#s_avatar').classList.add('square');
+    pane.querySelector('#s_userReset').addEventListener('click', () => {
+      const original = DEFAULT_CONFIG.editors.find(e => e.id === email);
+      if (original) { update(original); renderSettings(); }
+    });
+  },
+  Videos(pane){
+    pane.innerHTML = '<p class="hint">These apply to everyone.</p>';
+    listEditor(pane, {
+      title: 'Channels', key: 'channels', addLabel: 'Add channel',
+      makeNew: i => ({ key: newId('ch'), label: 'New channel', color: nextColour(i) }),
+      canRemove: () => config.channels.length > 1,
+      async onRemove(item){
+        const rest = config.channels.filter(c => c.key !== item.key);
+        const moving = videos.filter(v => channelOf(v).key === item.key);
+        if (!confirm(`Remove the "${item.label}" channel?` + (moving.length ? `\nIts ${moving.length} video(s) will move to "${rest[0].label}".` : ''))) return false;
+        await moveDocs('videos', moving, { channel: rest[0].key });
+        saveConfig({ channels: rest });
+        return true;
+      }
+    });
+    listEditor(pane, {
+      title: 'Editors', key: 'editors', picture: true, addLabel: 'Add editor',
+      note: 'Added editors can be assigned to videos, but can’t sign in unless you also give them a Firebase account.',
+      makeNew: i => ({ id: newId('ed'), name: 'New editor', color: nextColour(i), avatar: '' }),
+      canRemove: item => !DEFAULT_CONFIG.editors.some(e => e.id === item.id),
+      async onRemove(item){
+        const theirs = videos.filter(v => v.editor === item.id);
+        if (!confirm(`Remove ${item.name}?` + (theirs.length ? `\n${theirs.length} video(s) will become unassigned.` : ''))) return false;
+        await moveDocs('videos', theirs, { editor: null });
+        saveConfig({ editors: config.editors.filter(e => e.id !== item.id) });
+        return true;
+      }
+    });
+  },
+  Calendar(pane){
+    pane.innerHTML = '<p class="hint">These apply to everyone.</p>';
+    listEditor(pane, {
+      title: 'Event categories', key: 'eventTypes', addLabel: 'Add category',
+      note: '“Video Deadline” is made automatically from due dates, so it can be renamed but not removed.',
+      makeNew: i => ({ key: newId('ev'), label: 'New category', color: nextColour(i) }),
+      canRemove: item => item.key !== 'deadline' && config.eventTypes.length > 2,
+      async onRemove(item){
+        const rest = config.eventTypes.filter(t => t.key !== item.key);
+        const target = rest.find(t => t.key !== 'deadline');
+        const moving = events.filter(e => e.type === item.key);
+        if (!confirm(`Remove "${item.label}"?` + (moving.length ? `\nIts ${moving.length} event(s) will move to "${target.label}".` : ''))) return false;
+        await moveDocs('events', moving, { type: target.key });
+        saveConfig({ eventTypes: rest });
+        return true;
+      }
+    });
+  },
+  Theme(pane){
+    const current = k => (prefs.custom || {})[k] || themeNow().vars[k];
+    pane.innerHTML = `
+      <p class="hint">Just for you.</p>
+      <div class="themeGrid">${Object.entries(THEMES).map(([key, t]) => `
+        <button class="themeCard ${prefs.theme === key ? 'on' : ''}" data-theme="${key}" style="background:${t.vars['--bg']};color:${t.vars['--text']}">
+          <span class="sw">${['--surface-3', '--accent', '--accent-2', '--accent-3', '--accent-4'].map(v => `<i style="background:${t.vars[v]}"></i>`).join('')}</span>${t.name}
+        </button>`).join('')}</div>
+      <label class="toggle"><input type="checkbox" id="s_themed" ${prefs.themedTags ? 'checked' : ''}> Overwrite existing colour codes with theme colours</label>
+      <p class="hint">Channels, editors, stages and calendar categories use the theme’s palette. Your saved colours are kept and come back when this is off.</p>
+      <label>Fine-tune colours</label>
+      ${CUSTOM_VARS.map(([k, label]) => `<div class="swatchRow"><span>${label}</span><input type="color" data-var="${k}" value="${current(k).toLowerCase()}"></div>`).join('')}
+      <button class="ghostBtn sm" id="s_resetColours">Reset colours</button>`;
+    pane.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => { savePrefs({ theme: b.dataset.theme, custom: {} }); renderSettings(); }));
+    pane.querySelector('#s_themed').addEventListener('change', e => savePrefs({ themedTags: e.target.checked }));
+    pane.querySelectorAll('[data-var]').forEach(inp => {
+      inp.addEventListener('input', () => document.documentElement.style.setProperty(inp.dataset.var, inp.value));
+      inp.addEventListener('change', () => savePrefs({ custom: { ...prefs.custom, [inp.dataset.var]: inp.value } }));
+    });
+    pane.querySelector('#s_resetColours').addEventListener('click', () => { savePrefs({ custom: {} }); renderSettings(); });
+  },
+  About(pane){
+    const logo = /^(https?:|data:image\/)/i.test(config.logo) ? config.logo : DEFAULT_LOGO;
+    pane.innerHTML = `
+      <div class="about">
+        <img src="${escapeHtml(logo)}" alt="">
+        <h1>okJLUV<span>Production Dashboard</span></h1>
+        <p>built by Blendy</p>
+        <div class="ver">v2027.01</div>
+      </div>`;
+  }
+};
+function renderSettings(){
+  if (!settingsOpen) return;
+  const { bg, pane, section } = settingsOpen;
+  bg.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('active', b.dataset.s === section));
+  const scroll = pane.scrollTop;
+  pane.innerHTML = '';
+  settingsPages[section](pane);
+  pane.scrollTop = scroll;
+}
+
+applyTheme();
+applyLoginBg();
+applyHomeView(homeViewMode);
+applyBranding();
+renderFilterBar();
+
+// ================= RESIZABLE LAYOUTS =================
+// Saved per user in this browser (screen sizes differ between computers).
+const desktop = window.matchMedia('(min-width: 861px)');
+let layout = {};
+const layoutKey = () => 'okjluv_layout_' + (currentUser?.email || '');
+function loadLayout(){ try { layout = JSON.parse(localStorage.getItem(layoutKey())) || {}; } catch (e) { layout = {}; } }
+function saveLayout(){ try { localStorage.setItem(layoutKey(), JSON.stringify(layout)); } catch (e) {} }
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function drag(e, onMove, onEnd){
+  if (e.button !== 0 || !desktop.matches) return;
+  e.preventDefault();
+  const x0 = e.clientX, y0 = e.clientY;
+  const move = ev => onMove(ev.clientX - x0, ev.clientY - y0, ev);
+  const up = ev => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    document.body.classList.remove('resizing');
+    onEnd?.(ev.clientX - x0, ev.clientY - y0, ev);
+    saveLayout();
+  };
+  document.body.classList.add('resizing');
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+}
+
+// ---- Home: three modules that can be moved and resized ----
+const GAP = 20, MIN_W = 240, MIN_H = 120;
+const homeMods = () => [...document.querySelectorAll('#homeView [data-mod]')];
+function measureHome(){
+  return Object.fromEntries(homeMods().map(el => [el.dataset.mod, { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }]));
+}
+function paintHome(rects){
+  const view = $('homeView');
+  view.classList.add('custom');
+  homeMods().forEach(el => {
+    const r = rects[el.dataset.mod];
+    Object.assign(el.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  });
+  view.style.height = Math.max(...Object.values(rects).map(r => r.y + r.h)) + 'px';
+}
+// Widths are stored as fractions so the layout follows the window size.
+function storeHome(rects){
+  const W = $('homeView').clientWidth;
+  layout.home = Object.fromEntries(Object.entries(rects).map(([k, r]) => [k, { x: r.x / W, w: r.w / W, y: r.y, h: r.h }]));
+}
+function applyHome(){
+  const view = $('homeView');
+  if (!layout.home || !desktop.matches) {
+    view.classList.remove('custom');
+    view.style.height = '';
+    homeMods().forEach(el => el.removeAttribute('style'));
+    return;
+  }
+  if (!view.clientWidth) return;
+  view.classList.add('custom');
+  const W = view.clientWidth;
+  paintHome(Object.fromEntries(Object.entries(layout.home).map(([k, r]) => [k, { x: r.x * W, w: r.w * W, y: r.y, h: r.h }])));
+}
+const overlaps = (a, b) => a.x < b.x + b.w - 2 && b.x < a.x + a.w - 2 && a.y < b.y + b.h - 2 && b.y < a.y + a.h - 2;
+// Anything left overlapping gets pushed down, keeping the one being changed where it is.
+function pushApart(rects, fixed){
+  const done = [rects[fixed]];
+  Object.keys(rects).filter(k => k !== fixed).sort((a, b) => rects[a].y - rects[b].y).forEach(k => {
+    const r = rects[k];
+    for (let hit; (hit = done.find(o => overlaps(o, r))); ) r.y = hit.y + hit.h + GAP;
+    done.push(r);
+  });
+}
+// Dragging an edge shared with a neighbour moves both, like a splitter.
+function resizeEdge(start, out, id, edge, delta){
+  const horizontal = edge === 'l' || edge === 'r';
+  const [pos, size, cross, crossSize, min] = horizontal ? ['x', 'w', 'y', 'h', MIN_W] : ['y', 'h', 'x', 'w', MIN_H];
+  const me = start[id];
+  const line = edge === 'l' ? me.x - GAP : me[pos] + me[size];
+  const meets = (a, b) => a[cross] < b[cross] + b[crossSize] && b[cross] < a[cross] + a[crossSize];
+  const near = (a, b) => Math.abs(a - b) < 6;
+  const keys = Object.keys(start);
+  let after = keys.filter(k => near(start[k][pos], line + GAP));
+  let before = keys.filter(k => near(start[k][pos] + start[k][size], line));
+  if (edge === 'l') {
+    before = before.filter(k => after.some(a => meets(start[a], start[k])));
+    after = before.length ? after.filter(k => before.some(b => meets(start[b], start[k]))) : [id];
+  } else {
+    after = after.filter(k => before.some(b => meets(start[b], start[k])));
+    before = after.length ? before.filter(k => k === id || after.some(a => meets(start[a], start[k]))) : [id];
+  }
+  const W = $('homeView').clientWidth;
+  let lo = -Infinity, hi = Infinity;
+  before.forEach(k => { lo = Math.max(lo, min - start[k][size]); if (horizontal) hi = Math.min(hi, W - start[k].x - start[k].w); });
+  after.forEach(k => { hi = Math.min(hi, start[k][size] - min); lo = Math.max(lo, -start[k][pos]); });
+  const d = clamp(Math.round(delta / 10) * 10, lo, hi);
+  before.forEach(k => out[k][size] = start[k][size] + d);
+  after.forEach(k => { out[k][pos] = start[k][pos] + d; out[k][size] = start[k][size] - d; });
+}
+homeMods().forEach(el => {
+  const id = el.dataset.mod;
+  el.insertAdjacentHTML('beforeend', `<button class="grip" title="Drag to move">⠿</button>
+    <span class="rz rz-l" data-edge="l"></span><span class="rz rz-r" data-edge="r"></span><span class="rz rz-b" data-edge="b"></span><span class="rz rz-c" data-edge="rb"></span>`);
+  el.querySelectorAll('.rz').forEach(handle => handle.addEventListener('pointerdown', e => {
+    const start = measureHome();
+    drag(e, (dx, dy) => {
+      const out = structuredClone(start);
+      for (const edge of handle.dataset.edge) resizeEdge(start, out, id, edge, edge === 'b' ? dy : dx);
+      pushApart(out, id);
+      paintHome(out);
+      storeHome(out);
+    });
+  }));
+  el.querySelector('.grip').addEventListener('pointerdown', e => {
+    const start = measureHome();
+    let target = null;
+    drag(e, (dx, dy, ev) => {
+      paintHome(start);
+      el.style.transform = `translate(${dx}px, ${dy}px)`;
+      el.classList.add('moving');
+      target = homeMods().find(o => {
+        if (o === el) return false;
+        const b = o.getBoundingClientRect();
+        return ev.clientX > b.left && ev.clientX < b.right && ev.clientY > b.top && ev.clientY < b.bottom;
+      }) || null;
+      homeMods().forEach(o => o.classList.toggle('swapTarget', o === target));
+    }, (dx, dy) => {
+      el.style.transform = '';
+      homeMods().forEach(o => o.classList.remove('swapTarget', 'moving'));
+      if (Math.abs(dx) + Math.abs(dy) < 5) return;
+      const out = structuredClone(start);
+      if (target) {                       // dropped on another module: swap places
+        const other = target.dataset.mod;
+        out[id] = { ...start[other] }; out[other] = { ...start[id] };
+      } else {                            // dropped in space: move there
+        const r = out[id];
+        r.x = clamp(Math.round((r.x + dx) / 10) * 10, 0, $('homeView').clientWidth - r.w);
+        r.y = Math.max(0, Math.round((r.y + dy) / 10) * 10);
+        pushApart(out, id);
+      }
+      paintHome(out);
+      storeHome(out);
+    });
+  });
+});
+
+// ---- Videos: column width and height ----
+function applyColumns(){
+  document.querySelectorAll('#boardView .col').forEach(col => {
+    const size = desktop.matches ? layout.cols?.[col.dataset.stage] : null;
+    col.style.flex = size?.w ? `0 0 ${size.w}px` : '';
+    col.style.minWidth = size?.w ? '0' : '';
+    col.style.height = size?.h ? size.h + 'px' : '';
+    col.classList.toggle('sized', !!size?.h);
+  });
+}
+function bindColumnHandles(){
+  document.querySelectorAll('#boardView .col').forEach(col => {
+    col.insertAdjacentHTML('beforeend', '<span class="rz rz-r"></span><span class="rz rz-b"></span>');
+    const stage = col.dataset.stage;
+    col.querySelector('.rz-r').addEventListener('pointerdown', e => {
+      // Pin every column at its current width first, so only this one changes.
+      const widths = [...document.querySelectorAll('#boardView .col')].map(c => [c.dataset.stage, c.offsetWidth]);
+      drag(e, dx => {
+        layout.cols = layout.cols || {};
+        widths.forEach(([k, w]) => layout.cols[k] = { ...layout.cols[k], w: k === stage ? clamp(w + dx, 200, 900) : w });
+        applyColumns();
+      });
+    });
+    col.querySelector('.rz-b').addEventListener('pointerdown', e => {
+      const h = col.offsetHeight;
+      drag(e, (dx, dy) => {
+        layout.cols = layout.cols || {};
+        layout.cols[stage] = { ...layout.cols[stage], h: clamp(h + dy, 160, 4000) };
+        applyColumns();
+      });
+    });
+  });
+  applyColumns();
+}
+
+// ---- Calendar and Notes: draggable dividers ----
+function applyPanes(){
+  const set = (id, name, value) => value ? $(id).style.setProperty(name, value + 'px') : $(id).style.removeProperty(name);
+  set('calendarView', '--calSide', layout.calendar?.side);
+  set('calendarView', '--calCell', layout.calendar?.cell);
+  set('notesView', '--noteSide', layout.notes?.side);
+}
+$('calSplit').addEventListener('pointerdown', e => {
+  const w = document.querySelector('.sidePanel').offsetWidth;
+  drag(e, dx => { layout.calendar = { ...layout.calendar, side: clamp(w - dx, 220, $('calendarView').clientWidth * .6) }; applyPanes(); });
+});
+$('calTall').addEventListener('pointerdown', e => {
+  const cell = document.querySelector('.calCell').offsetHeight;
+  const rows = Math.ceil($('calCells').children.length / 7);
+  drag(e, (dx, dy) => { layout.calendar = { ...layout.calendar, cell: clamp(cell + dy / rows, 70, 320) }; applyPanes(); });
+});
+$('noteSplit').addEventListener('pointerdown', e => {
+  const w = document.querySelector('.noteSide').offsetWidth;
+  drag(e, dx => { layout.notes = { side: clamp(w + dx, 200, $('notesView').clientWidth * .65) }; applyPanes(); });
+});
+
+function applyLayout(){ applyHome(); applyColumns(); applyPanes(); }
+$('btnResetLayout').addEventListener('click', () => {
+  if (currentView === 'board') delete layout.cols;
+  else delete layout[currentView];
+  saveLayout();
+  applyLayout();
+});
+window.addEventListener('resize', () => currentUser && applyLayout());
 </script>
 </body>
 </html>
