@@ -524,6 +524,13 @@
     .setBody{ grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
     .setNav{ flex-direction:row; flex-wrap:wrap; border-right:none; border-bottom:1px solid var(--border); padding:0 0 8px; }
   }
+
+  /* drag video tiles between stages */
+  #boardView .tile img{ -webkit-user-drag:none; }
+  #boardView .tile.dragging{ opacity:.4; }
+  .col.dropTarget{ border-color:var(--accent-2); background:color-mix(in srgb, var(--accent-2) 8%, transparent); }
+  body.draggingVideo #btnIdeas, body.draggingVideo #btnFilmed, body.draggingVideo #btnPublished{ outline:1px dashed var(--accent-2); }
+  #btnIdeas.dropTarget, #btnFilmed.dropTarget, #btnPublished.dropTarget{ background:color-mix(in srgb, var(--accent-2) 30%, transparent); }
 </style>
 </head>
 <body>
@@ -1439,6 +1446,7 @@ function renderBoard(){
       </div>`;
   }).join('');
   bindVideoClicks(el);
+  bindTileDrag(el);
   bindColumnHandles();
   hydrate(el);
   const count = k => filtered.filter(v => stageOf(v) === k).length;
@@ -1446,6 +1454,49 @@ function renderBoard(){
   $('btnFilmed').textContent = `🎞️ Filmed (${count('filmed')})`;
   $('btnPublished').textContent = `✅ Published (${count('published')})`;
 }
+
+// ---- Drag a tile to another stage (or onto Ideas / Filmed / Published) ----
+const VIDEO_DRAG = 'application/x-okjluv-video';
+let dragVideoId = null;
+function endTileDrag(){
+  dragVideoId = null;
+  document.querySelectorAll('.dropTarget, .dragging').forEach(x => x.classList.remove('dropTarget', 'dragging'));
+  document.body.classList.remove('draggingVideo');
+}
+function bindTileDrag(root){
+  root.querySelectorAll('.tile[data-video]').forEach(t => {
+    t.draggable = true;
+    t.addEventListener('dragstart', e => {
+      dragVideoId = t.dataset.video;
+      e.dataTransfer.setData(VIDEO_DRAG, dragVideoId);
+      e.dataTransfer.effectAllowed = 'move';
+      t.classList.add('dragging');
+      document.body.classList.add('draggingVideo');
+    });
+    t.addEventListener('dragend', endTileDrag);
+  });
+  root.querySelectorAll('.col[data-stage]').forEach(col => bindStageDrop(col, col.dataset.stage));
+}
+function bindStageDrop(target, stage){
+  const isVideo = e => dragVideoId && e.dataTransfer.types.includes(VIDEO_DRAG);
+  target.addEventListener('dragover', e => {
+    if (!isVideo(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    target.classList.add('dropTarget');
+  });
+  target.addEventListener('dragleave', e => { if (!target.contains(e.relatedTarget)) target.classList.remove('dropTarget'); });
+  target.addEventListener('drop', e => {
+    if (!isVideo(e)) return;
+    e.preventDefault();
+    const v = videoById(dragVideoId);
+    endTileDrag();
+    if (!v || stageOf(v) === stage) return;
+    updateDoc(doc(db, 'videos', v.id), { stage, ...stamp() })
+      .catch(err => { dbError(err); alert('Could not move the video: ' + err.message); });
+  });
+}
+[['btnIdeas', 'idea'], ['btnFilmed', 'filmed'], ['btnPublished', 'published']].forEach(([id, stage]) => bindStageDrop($(id), stage));
 
 function thumbHtml(v){
   return v.thumbnailUrl ? picHtml(v.thumbnailUrl, 'tileThumb') : `<div class="tileThumb placeholder">NO THUMB</div>`;
